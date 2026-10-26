@@ -1,0 +1,32 @@
+{
+  "8": {
+    "counts": {
+      "nonhalt": 865,
+      "halt": 6294,
+      "unresolved": 9
+    },
+    "verified_maximum_witness": 737,
+    "unique_growth_certificates_checked_total": 55,
+    "seconds": 9.266431091000413
+  },
+  "9": {
+    "counts": {
+      "nonhalt": 2557,
+      "halt": 15644,
+      "unresolved": 231
+    },
+    "verified_maximum_witness": 1098,
+    "unique_growth_certificates_checked_total": 146,
+    "seconds": 21.409647339998628
+  },
+  "10": {
+    "counts": {
+      "nonhalt": 7291,
+      "halt": 37770,
+      "unresolved": 1019
+    },
+    "verified_maximum_witness": 1099,
+    "unique_growth_certificates_checked_total": 308,
+    "seconds": 53.93198656900131
+  }
+}

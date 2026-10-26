@@ -1,0 +1,29 @@
+name: Verify core and optional numerical certificates
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Also rebuild all large numerical certificates (substantial RAM required)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the finite source quotient
+        run: python3 zfc/verify_reduction.py
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build: true
+          build-args: Rule110.Machine Rule110.Pumping Rule110.EmptyCases Rule110.Examples Rule110.ZFCBound
+          test: false
+          lint: false
+          use-github-cache: false
+      - name: Full numerical proofs and audit
+        if: inputs.full
+        run: python3 tools/build_proofs.py --jobs 1

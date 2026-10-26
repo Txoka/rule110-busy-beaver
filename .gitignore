@@ -1,0 +1,8 @@
+
+.lake/
+runs/
+*.sqlite*
+**/__pycache__/
+*.pyc
+
+zfc/cook2009.pdf

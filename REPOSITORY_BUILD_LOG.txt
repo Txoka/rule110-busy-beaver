@@ -1,0 +1,217 @@
+Lean 4.35.0, bounded proof build
+Rule110.Generated.Data: PASS 0.13s
+Rule110.Generated.Check000: PASS 0.13s
+Rule110.Generated.Check001: PASS 0.13s
+Rule110.Generated.Check003: PASS 0.13s
+Rule110.Generated.Check002: PASS 0.13s
+Rule110.Generated.Check005: PASS 0.13s
+Rule110.Generated.Check004: PASS 0.13s
+Rule110.Generated.Check006: PASS 0.13s
+Rule110.Generated.Check007: PASS 0.13s
+Rule110.Generated.Check008: PASS 0.13s
+Rule110.Generated.Check009: PASS 0.13s
+Rule110.Generated.Check010: PASS 0.13s
+Rule110.Generated.Check011: PASS 0.13s
+Rule110.Generated.Check013: PASS 0.13s
+Rule110.Generated.Check012: PASS 0.13s
+Rule110.Generated.Check014: PASS 0.13s
+Rule110.Generated.Check015: PASS 0.13s
+Rule110.Generated.Check016: PASS 0.13s
+Rule110.Generated.Check017: PASS 0.13s
+Rule110.Generated.Check018: PASS 0.13s
+Rule110.Generated.Check019: PASS 0.13s
+Rule110.Generated.Check021: PASS 0.13s
+Rule110.Generated.Check020: PASS 0.13s
+Rule110.Generated.Check022: PASS 0.13s
+Rule110.Generated.Check023: PASS 0.13s
+Rule110.Generated.Check024: PASS 0.13s
+Rule110.Generated.Check025: PASS 0.13s
+Rule110.Generated.Check027: PASS 0.13s
+Rule110.Generated.Check026: PASS 0.14s
+Rule110.Generated.Check028: PASS 0.13s
+Rule110.Generated.Check029: PASS 0.13s
+Rule110.Generated.Check030: PASS 0.13s
+Rule110.Generated.Check031: PASS 0.13s
+Rule110.Generated.Check032: PASS 0.13s
+Rule110.Generated.Check033: PASS 0.13s
+Rule110.Generated.Check034: PASS 0.13s
+Rule110.Generated.Check035: PASS 0.13s
+Rule110.Generated.Check036: PASS 0.13s
+Rule110.Generated.Check037: PASS 0.13s
+Rule110.Generated.Check038: PASS 0.13s
+Rule110.Generated.Check039: PASS 0.13s
+Rule110.Generated.Check040: PASS 0.13s
+Rule110.Generated.Check041: PASS 0.13s
+Rule110.Generated.Check042: PASS 0.13s
+Rule110.Generated.Check043: PASS 0.13s
+Rule110.Generated.Check044: PASS 0.13s
+Rule110.Generated.Check045: PASS 0.13s
+Rule110.Generated.Check046: PASS 0.13s
+Rule110.Generated.Check047: PASS 0.13s
+Rule110.Generated.Check048: PASS 0.13s
+Rule110.Generated.Check049: PASS 0.13s
+Rule110.Generated.Check050: PASS 0.13s
+Rule110.Generated.Check051: PASS 0.13s
+Rule110.Generated.Check052: PASS 0.13s
+Rule110.Generated.Check053: PASS 0.13s
+Rule110.Generated.Check054: PASS 0.13s
+Rule110.Generated.Check055: PASS 0.13s
+Rule110.Generated.Check056: PASS 0.13s
+Rule110.Generated.Check057: PASS 0.13s
+Rule110.Generated.Check058: PASS 0.13s
+Rule110.Generated.Check059: PASS 0.13s
+Rule110.Generated.Check060: PASS 0.13s
+Rule110.Generated.Check061: PASS 0.13s
+Rule110.Generated.Check062: PASS 0.13s
+Rule110.Generated.Check063: PASS 0.13s
+Rule110.Generated.Check064: PASS 0.13s
+Rule110.Generated.Check065: PASS 0.13s
+Rule110.Generated.Check066: PASS 0.13s
+Rule110.Generated.Check067: PASS 0.13s
+Rule110.Generated.Check068: PASS 0.13s
+Rule110.Generated.Check069: PASS 0.13s
+Rule110.Generated.Check070: PASS 0.13s
+Rule110.Generated.Check071: PASS 0.13s
+Rule110.Generated.Check072: PASS 0.13s
+Rule110.Generated.Check073: PASS 0.13s
+Rule110.Generated.Check074: PASS 0.13s
+Rule110.Generated.Check075: PASS 0.13s
+Rule110.Generated.Check076: PASS 0.13s
+Rule110.Generated.Check077: PASS 0.13s
+Rule110.Generated.Check078: PASS 0.13s
+Rule110.Generated.Check079: PASS 0.14s
+Rule110.Generated.Check080: PASS 0.13s
+Rule110.Generated.Check081: PASS 59.87s
+Rule110.Generated.Check083: PASS 0.13s
+Rule110.Generated.Check082: PASS 61.87s
+Rule110.Generated.Check085: PASS 0.13s
+Rule110.Generated.Check086: PASS 0.13s
+Rule110.Generated.Check087: PASS 0.13s
+Rule110.Generated.Check084: PASS 61.27s
+Rule110.Generated.Check088: PASS 67.67s
+Rule110.Generated.Check089: PASS 67.87s
+Rule110.Generated.Check090: PASS 69.98s
+Rule110.Generated.Check091: PASS 72.28s
+Rule110.Generated.Check092: PASS 74.48s
+Rule110.Generated.Check093: PASS 77.98s
+Rule110.Generated.Check094: PASS 74.28s
+Rule110.Generated.Check095: PASS 77.49s
+Rule110.Generated.Check096: PASS 79.89s
+Rule110.Generated.Check097: PASS 78.29s
+Rule110.Generated.Check098: PASS 80.88s
+Rule110.Generated.Check099: PASS 82.48s
+Rule110.Generated.Check100: PASS 83.49s
+Rule110.Generated.Check101: PASS 85.09s
+Rule110.Generated.Check102: PASS 88.09s
+Rule110.Generated.Check103: PASS 89.79s
+Rule110.Generated.Check104: PASS 93.89s
+Rule110.Generated.Check105: PASS 94.59s
+Rule110.Generated.Check106: PASS 98.00s
+Rule110.Generated.Check107: PASS 96.99s
+Rule110.Generated.Check108: PASS 100.29s
+Rule110.Generated.Check109: PASS 106.50s
+Rule110.Generated.Check110: PASS 110.10s
+Rule110.Generated.Check111: PASS 112.11s
+Rule110.Generated.Check112: PASS 113.91s
+Rule110.Generated.Check113: PASS 116.61s
+Rule110.Generated.Check114: PASS 114.21s
+Rule110.Generated.Check115: PASS 117.61s
+Rule110.Generated.Check116: PASS 118.92s
+Rule110.Generated.Check117: PASS 122.91s
+Rule110.Generated.Check118: PASS 123.81s
+Rule110.Generated.Check119: PASS 125.41s
+Rule110.Generated.Check120: PASS 125.92s
+Rule110.Generated.Check121: PASS 133.82s
+Rule110.Generated.Check122: PASS 132.12s
+Rule110.Generated.Check123: PASS 130.42s
+Rule110.Generated.Check124: PASS 114.81s
+Rule110.Generated.Check125: PASS 126.52s
+Rule110.Generated.Check126: PASS 142.42s
+Rule110.Generated.Check127: PASS 147.83s
+Rule110.Generated.Check128: PASS 167.74s
+Rule110.Generated.Check129: PASS 152.74s
+Rule110.Generated.Check130: PASS 173.84s
+Rule110.Generated.Check131: PASS 153.83s
+Rule110: PASS 34.66s
+Rule110.Audit: PASS 0.43s
+ℹ [11/280] Replayed Rule110.ZFCQuotient
+info: Rule110/ZFCQuotient.lean:299:0: 'Rule110.ZFCQuotient.hom' depends on axioms: [propext]
+info: Rule110/ZFCQuotient.lean:300:0: 'Rule110.ZFCQuotient.quotient_preserves_halting' depends on axioms: [propext]
+ℹ [279/280] Replayed Rule110.Results
+info: Rule110/Results.lean:14:0: 'Rule110.Results.exact_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:27:0: 'Rule110.Results.exact_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:46:0: 'Rule110.Results.exact_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:73:0: 'Rule110.Results.exact_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:110:0: 'Rule110.Results.exact_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:159:0: 'Rule110.Results.exact_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [280/280] Built Rule110.Audit (262ms)
+info: Rule110/Audit.lean:5:0: 'Rule110.finite_ext' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:6:0: 'Rule110.safeCheck_sound' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:7:0: 'Rule110.stepCheck_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:8:0: 'Rule110.graph_nonhalting' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:9:0: 'Rule110.graph_halts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:10:0: 'Rule110.checkBound_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:11:0: 'Rule110.checkAll_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:12:0: 'Rule110.Results.exact_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:13:0: 'Rule110.Results.exact_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:14:0: 'Rule110.Results.exact_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:15:0: 'Rule110.Results.exact_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:16:0: 'Rule110.Results.exact_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:17:0: 'Rule110.Results.exact_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:18:0: 'Rule110.Results.lower_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:19:0: 'Rule110.Results.lower_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:20:0: 'Rule110.Results.lower_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:22:0: 'Rule110.family_nonhalting' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:23:0: 'Rule110.power_commutes' depends on axioms: [propext]
+info: Rule110/Audit.lean:24:0: 'Rule110.ZFCQuotient.hom' depends on axioms: [propext]
+info: Rule110/Audit.lean:25:0: 'Rule110.ZFCBound.padding_preserves_halting' depends on axioms: [propext]
+info: Rule110/Audit.lean:26:0: 'Rule110.ZFCBound.total_bits' does not depend on any axioms
+info: Rule110/Audit.lean:27:0: 'Rule110.ZFCBound.seam_closes' does not depend on any axioms
+info: Rule110/Audit.lean:28:0: 'Rule110.ZFCBound.size_of_part_bounds' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:30:0: 'Rule110.admissible_size_at_least_two' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:31:0: 'Rule110.empty_sizes_upper' depends on axioms: [propext, Quot.sound]
+Build completed successfully (280 jobs).
+ALL TARGETS PASS
+
+Final typed endpoint and literal-rule audit:
+ℹ [274/283] Replayed Rule110.Results
+info: Rule110/Results.lean:14:0: 'Rule110.Results.exact_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:27:0: 'Rule110.Results.exact_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:46:0: 'Rule110.Results.exact_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:73:0: 'Rule110.Results.exact_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:110:0: 'Rule110.Results.exact_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Results.lean:159:0: 'Rule110.Results.exact_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [277/283] Replayed Rule110.ZFCQuotient
+info: Rule110/ZFCQuotient.lean:299:0: 'Rule110.ZFCQuotient.hom' depends on axioms: [propext]
+info: Rule110/ZFCQuotient.lean:300:0: 'Rule110.ZFCQuotient.quotient_preserves_halting' depends on axioms: [propext]
+✔ [280/283] Built Rule110.Examples (346ms)
+✔ [281/283] Built Rule110 (250ms)
+ℹ [283/283] Built Rule110.Audit (257ms)
+info: Rule110/Audit.lean:6:0: 'Rule110.finite_ext' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:7:0: 'Rule110.safeCheck_sound' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:8:0: 'Rule110.stepCheck_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:9:0: 'Rule110.graph_nonhalting' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:10:0: 'Rule110.graph_halts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:11:0: 'Rule110.checkBound_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:12:0: 'Rule110.checkAll_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:13:0: 'Rule110.Results.exact_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:14:0: 'Rule110.Results.exact_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:15:0: 'Rule110.Results.exact_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:16:0: 'Rule110.Results.exact_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:17:0: 'Rule110.Results.exact_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:18:0: 'Rule110.Results.exact_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:19:0: 'Rule110.Results.lower_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:20:0: 'Rule110.Results.lower_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:21:0: 'Rule110.Results.lower_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Rule110/Audit.lean:23:0: 'Rule110.family_nonhalting' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:24:0: 'Rule110.power_commutes' depends on axioms: [propext]
+info: Rule110/Audit.lean:25:0: 'Rule110.ZFCQuotient.hom' depends on axioms: [propext]
+info: Rule110/Audit.lean:26:0: 'Rule110.ZFCBound.padding_preserves_halting' depends on axioms: [propext]
+info: Rule110/Audit.lean:27:0: 'Rule110.ZFCBound.total_bits' does not depend on any axioms
+info: Rule110/Audit.lean:28:0: 'Rule110.ZFCBound.seam_closes' does not depend on any axioms
+info: Rule110/Audit.lean:29:0: 'Rule110.ZFCBound.size_of_part_bounds' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:31:0: 'Rule110.admissible_size_at_least_two' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:32:0: 'Rule110.empty_sizes_upper' depends on axioms: [propext, Quot.sound]
+info: Rule110/Audit.lean:46:0: 'Rule110.Examples.local_rule_table' depends on axioms: [propext]
+info: Rule110/Audit.lean:47:0: 'Rule110.Examples.halt_word_literal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (283 jobs).

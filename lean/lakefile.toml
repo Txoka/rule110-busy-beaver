@@ -1,0 +1,5 @@
+name = "rule110_busy_beaver"
+version = "0.1.0"
+defaultTargets = ["Rule110"]
+[[lean_lib]]
+name = "Rule110"

@@ -1,0 +1,199 @@
+{
+  "2": {
+    "counts": {
+      "zero": 2,
+      "cycle": 2,
+      "halt": 2
+    },
+    "maximum": 53,
+    "witnesses": [
+      {
+        "machine": [
+          "1",
+          "",
+          "0"
+        ],
+        "time": 53,
+        "positions": [
+          -11
+        ]
+      }
+    ]
+  },
+  "3": {
+    "counts": {
+      "zero": 6,
+      "cycle": 6,
+      "halt": 18
+    },
+    "maximum": 54,
+    "witnesses": [
+      {
+        "machine": [
+          "01",
+          "",
+          "0"
+        ],
+        "time": 54,
+        "positions": [
+          -11
+        ]
+      },
+      {
+        "machine": [
+          "01",
+          "",
+          "1"
+        ],
+        "time": 54,
+        "positions": [
+          -11
+        ]
+      },
+      {
+        "machine": [
+          "10",
+          "",
+          "0"
+        ],
+        "time": 54,
+        "positions": [
+          -12
+        ]
+      },
+      {
+        "machine": [
+          "10",
+          "",
+          "1"
+        ],
+        "time": 54,
+        "positions": [
+          -10
+        ]
+      }
+    ]
+  },
+  "4": {
+    "counts": {
+      "zero": 15,
+      "cycle": 15,
+      "halt": 81
+    },
+    "maximum": 222,
+    "witnesses": [
+      {
+        "machine": [
+          "1",
+          "0",
+          "01"
+        ],
+        "time": 222,
+        "positions": [
+          -9
+        ]
+      },
+      {
+        "machine": [
+          "10",
+          "0",
+          "1"
+        ],
+        "time": 222,
+        "positions": [
+          -9
+        ]
+      }
+    ]
+  },
+  "5": {
+    "counts": {
+      "zero": 32,
+      "cycle": 50,
+      "halt": 270,
+      "1110": 15,
+      "1101": 3
+    },
+    "maximum": 451,
+    "witnesses": [
+      {
+        "machine": [
+          "0",
+          "",
+          "0001"
+        ],
+        "time": 451,
+        "positions": [
+          -121
+        ]
+      },
+      {
+        "machine": [
+          "0",
+          "",
+          "0010"
+        ],
+        "time": 451,
+        "positions": [
+          -122
+        ]
+      },
+      {
+        "machine": [
+          "0",
+          "",
+          "0100"
+        ],
+        "time": 451,
+        "positions": [
+          -123
+        ]
+      },
+      {
+        "machine": [
+          "0",
+          "",
+          "1000"
+        ],
+        "time": 451,
+        "positions": [
+          -124
+        ]
+      }
+    ]
+  },
+  "6": {
+    "counts": {
+      "zero": 59,
+      "cycle": 123,
+      "halt": 837,
+      "1110": 57,
+      "1101": 7
+    },
+    "maximum": 453,
+    "witnesses": [
+      {
+        "machine": [
+          "0",
+          "1",
+          "0010"
+        ],
+        "time": 453,
+        "positions": [
+          -126
+        ]
+      },
+      {
+        "machine": [
+          "10",
+          "",
+          "0111"
+        ],
+        "time": 453,
+        "positions": [
+          -126
+        ]
+      }
+    ]
+  }
+}

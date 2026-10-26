@@ -1,0 +1,25 @@
+{
+  "reachable_tag_symbols": 3270,
+  "quotient_symbols": 2304,
+  "refinement_rounds": 22,
+  "padded_alphabet": 2310,
+  "tag_output_symbols": 15705,
+  "nonempty_appendants": 2304,
+  "empty_appendants": 6936,
+  "spacing_v": 2902657668,
+  "right_block_counts": {
+    "I": 36291951,
+    "J": 36262845,
+    "K": 2304,
+    "H": 2304,
+    "L": 6936
+  },
+  "right_phase_shift": 0,
+  "right_program_repeats": 1,
+  "left_bits_upper_bound": 243823247556,
+  "center_bits_upper_bound": 7798796,
+  "right_bits_upper_bound": 17198266086,
+  "total_bits_upper_bound": 261029312438,
+  "previous_bound": 1649266676210,
+  "reduction_factor": 6.318319811694465
+}

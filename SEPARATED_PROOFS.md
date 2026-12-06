@@ -36,3 +36,19 @@ The generator also accepts a JSON plan or a JSON array with `--index`
 an arbitrary earlier prefix; connect each prefix separately. It may
 refuse plans where its symmetric halo cannot be established. A
 successful Lean build, not generation, verifies an exported certificate.
+
+## Size-12 example
+
+The first archived size-12 plan, `(00000011, "", 0100)`, is also
+kernel-checked, from its original initial configuration through the safe
+600-step prefix and the perpetual four-piece continuation. Run
+`(cd lean && lake build Rule110.GeneratedSeparated.Complete12Case0)`.
+The theorem is `Rule110.GeneratedSeparated.Complete12Case0.nonhalting`.
+
+The entry modules can be regenerated with:
+
+```sh
+python3 tools/generate_separated_lean.py \
+  research/computational-frontier/rule110-size12-replay/pieces.json \
+  --index 0 --module Rule110.GeneratedSeparated.Test12case0
+```

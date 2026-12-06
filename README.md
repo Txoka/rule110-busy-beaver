@@ -24,14 +24,14 @@ Verification status as of 6 December 2026.
 | 6 | 453 | Lean exact |
 | 7 | 455 | Lean exact |
 | 8 | **737** | Lean exact |
-| 9 | **1,098** | Computationally exact; Lean lower bound |
+| 9 | **1,098** | Lean exact |
 | 10 | **1,099** | Computationally exact; Lean lower bound |
 | 11 | **1,099** | Computationally exact; Lean lower bound |
 | 12 | **1,694** | Computationally exact; Lean lower bound |
 
 **Lean exact** means the kernel checked both an attaining witness and an upper bound covering every admissible description. **Computationally exact** means the retained finite certificates are replayable by the Python and Node.js checkers. A **Lean lower bound** verifies the attaining witness, not the matching upper bound.
 
-The closed numerical theorems are `Rule110.Results.exact_2` through `Rule110.Results.exact_7`, plus `Rule110.GeneratedArchive.Size8.exact_8 : ExactValue 8 737`. The [size-8 receipt](research/lean-size8/README.md) records the full build and independent axiom audit. The checked witness theorems are `Rule110.Results.lower_8` through `lower_10` and [`Rule110.ConeWitnesses.lower_11` and `lower_12`](lean/Rule110/ConeWitnesses.lean). [`EmptyCases.lean`](lean/Rule110/EmptyCases.lean) handles sizes 0 and 1, which have no attaining witness. The small census build and axiom audit are recorded in [`REPOSITORY_BUILD_LOG.txt`](REPOSITORY_BUILD_LOG.txt).
+The closed numerical theorems are `Rule110.Results.exact_2` through `Rule110.Results.exact_7`, plus `Rule110.GeneratedArchive.Size8.exact_8 : ExactValue 8 737` and `Rule110.GeneratedArchive.Size9.exact_9 : ExactValue 9 1098`. The [size-8](research/lean-size8/README.md) and [size-9](research/lean-size9/README.md) receipts record the full builds and fresh axiom audits. The checked witness theorems are `Rule110.Results.lower_8` through `lower_10` and [`Rule110.ConeWitnesses.lower_11` and `lower_12`](lean/Rule110/ConeWitnesses.lean). [`EmptyCases.lean`](lean/Rule110/EmptyCases.lean) handles sizes 0 and 1, which have no attaining witness. The small census build and axiom audit are recorded in [`REPOSITORY_BUILD_LOG.txt`](REPOSITORY_BUILD_LOG.txt).
 
 | Size | Descriptions | Halt | Never halt | Example maximizing `(L, C, R)` |
 |---:|---:|---:|---:|:---|
@@ -43,7 +43,7 @@ The closed numerical theorems are `Rule110.Results.exact_2` through `Rule110.Res
 
 The size-10 and size-11 witnesses describe the same infinite tape: the size-11 description moves one bit from the right tail into the middle and rotates that tail accordingly.
 
-**Formalization in progress:** Archive adapters now emit exact-theorem targets for sizes 8–12. Lean checks the generic census soundness theorems, and individual growing-word, window, shifted-link and separated-piece certificates have kernel-checked examples. The full size-8 exact-value target passed Lean. The full exact-value targets for sizes 9–12 have not been verified. See [the census command](docs/CENSUS_PROOF_COMMAND.md), [the size-8 leaf catalogue](docs/SIZE8_LEAVES.md), and [the later-size certificate adapters](docs/LATER_CENSUS_LEAVES.md). A generated source file, a passing shard or a theorem conditional on nonhalting leaves is not an unconditional exact-value theorem.
+**Formalization in progress:** Archive adapters now emit exact-theorem targets for sizes 8–12. Lean checks the generic census soundness theorems, and individual growing-word, window, shifted-link and separated-piece certificates have kernel-checked examples. The full size-8 and size-9 exact-value targets passed Lean. The full exact-value targets for sizes 10–12 have not been verified. See [the census command](docs/CENSUS_PROOF_COMMAND.md), [the size-8 leaf catalogue](docs/SIZE8_LEAVES.md), and [the later-size certificate adapters](docs/LATER_CENSUS_LEAVES.md). A generated source file, a passing shard or a theorem conditional on nonhalting leaves is not an unconditional exact-value theorem.
 
 ## Model and size convention
 
@@ -63,6 +63,13 @@ python3 tools/reproduce.py census --size 8
 ```
 
 See the [documentation index](docs/README.md) for what each entry point checks. The exact distinction between generated sources, partial checks and audited theorems applies to every command below.
+
+### Which tools are needed?
+
+- **Lean** checks the formal theorems. **Python** generates proof inputs and runs the build and search tools.
+- **JavaScript (Node.js)** runs the separate computational certificate replay. **Shell** scripts launch that replay.
+- **C** is an optional faster finite simulator. **LaTeX** builds the manuscript. Neither is required to check the Lean proofs.
+- The [`k215.tm`](zfc/k215.tm) file is a Turing-machine transition table, not a Tcl program.
 
 ### Computational replay through size 12
 
@@ -85,7 +92,9 @@ python3 tools/build_proofs.py --jobs 1
 
 The bounded script builds `Rule110` and `Rule110.Audit` and resumes with completed modules. Use one job on a memory-limited machine. A manual GitHub Actions workflow checks the core and can attempt a full numerical build; the recorded successful small-census audit is from a local run.
 
-### Lean: experimental exact census targets
+### Lean: exact census replay
+
+For the completed size-9 theorem, use the [checked source bundle and replay instructions](research/lean-size9/README.md). The following commands show the generation and verification workflow for size 8.
 
 ```sh
 python3 tools/reproduce.py census --size 8
@@ -137,7 +146,7 @@ The original small-census graph has 16,873 states and is archived in `data/forma
 ## Limitations and publication status
 
 - The computational checks are repository replays, not independent external reproduction. This is a private research repository prepared for review, not a public release or a claim of priority. The manuscript is a draft; see the [release checklist](docs/RELEASE_CHECKLIST.md).
-- Sizes 9–12 have checked computational upper bounds and Lean-checked witnesses; they do not have a completed Lean exactness audit. Generated targets and partial checked batches should be cited as such.
+- Sizes 10–12 have checked computational upper bounds and Lean-checked witnesses; they do not have a completed Lean exactness audit. Generated targets and partial checked batches should be cited as such.
 - The separate [ZFC construction](zfc/README.md) gives a **conditional upper size of 261,029,312,438** for a true exact value unprovable in ZFC, assuming consistency of ZFC and the documented source-machine and compiler arguments. It is not the first such size. Lean checks the concrete quotient, preservation of tag execution and halting, unreachable padding, seam arithmetic and summed size. The full Cook compiler and the internal proof-syntax and incompleteness argument remain external. This is not an end-to-end Lean independence theorem.
 - The companion [Cyclic Tag Busy Beaver repository](https://github.com/Txoka/cyclic-tag-busy-beaver) uses a different model and size convention. Its values are not directly comparable.
 

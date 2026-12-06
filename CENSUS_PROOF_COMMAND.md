@@ -13,9 +13,13 @@ proof receipt. A receipt with `kernel_checked: true` only follows a
 successful build. `--archive-jobs 2` selects the bounded archive builder
 instead of an unrestricted Lake build.
 
-The census soundness proof is independent of size. Sizes 8 and 9 have
-automatic leaf adapters for the checked computational archives. For a
-different complete census of the same format, use:
+The census soundness proof is independent of size. Sizes 8–12 have
+adapters for the retained computational archives. Sizes 11 and 12 can
+reconstruct their raw quotients. The later sizes also need earlier
+nonhalting proofs, and their full kernel builds are **not verified**.
+See [LATER_CENSUS_LEAVES.md](LATER_CENSUS_LEAVES.md) for what was built.
+
+For a different complete census of the same format, use:
 
 ```sh
 python3 tools/generate_census_proof.py --size N --archive census.json \

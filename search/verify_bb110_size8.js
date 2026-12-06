@@ -42,7 +42,7 @@ function visit(machine, last, callback) {
 function eachFactor(row, callback) {
   for (let i = 0; i + K <= row.length; i++) callback(row.slice(i,i+K));
 }
-function verifyGroup(group) {
+function verifyGroup(group, emit = false) {
   const sets = Array.from({length:P}, () => new Set());
   const jobs = [];
   function add(t, word) {
@@ -94,6 +94,13 @@ function verifyGroup(group) {
       });
     });
   }
+  if (emit) return {
+    width: K, period: P,
+    table: sets.map(row => [...row]),
+    entries: group.map(([machine, delay]) => ({
+      machine, time: 402, phase: (402 - delay) % P,
+    })),
+  };
   return {representative: group[0][0], initial, total: jobs.length, checked, entries: group.length};
 }
 // Link the new certificates to the exact partition of the archived census.
@@ -143,5 +150,12 @@ function verifyCoverage() {
 }
 
 verifyCoverage();
-console.log(groups.map(verifyGroup));
-console.log("Size 8: all nine remaining cases verified nonhalting.");
+const args = process.argv.slice(2);
+if (args.length === 2 && args[0] === "--lean-group" && /^(0|1|2)$/.test(args[1])) {
+  console.log(JSON.stringify(verifyGroup(groups[Number(args[1])], true)));
+} else if (args.length === 0) {
+  console.log(groups.map(group => verifyGroup(group)));
+  console.log("Size 8: all nine remaining cases verified nonhalting.");
+} else {
+  throw Error("Usage: node search/verify_bb110_size8.js [--lean-group 0|1|2]");
+}

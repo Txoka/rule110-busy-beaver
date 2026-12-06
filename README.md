@@ -46,6 +46,10 @@ The Lean results at sizes 8 and 9 remain the lower bounds `lower_8` and
 retained trajectories were searched to 53,000 generations; this is a search
 limit, never an upper bound.
 
+To generate kernel-checkable Lean sources for the finite-window nonhalting
+certificates, see [WINDOW_PROOFS.md](WINDOW_PROOFS.md). An export is not a
+completed Lean build or an exact-value theorem for size 8 or 9.
+
 ## Build the formal proofs
 
 Install the Lean version in `lean/lean-toolchain` (4.35.0). No Mathlib or

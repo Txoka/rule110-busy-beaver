@@ -6,3 +6,6 @@ runs/
 *.pyc
 
 zfc/cook2009.pdf
+
+# Regenerated candidate Rule 110 window proofs.
+lean/Rule110/GeneratedWindows/

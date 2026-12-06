@@ -30,7 +30,7 @@ function visit(machine, last, callback) {
 function eachFactor(row, callback) {
   for (let i = 0; i + K <= row.length; i++) callback(row.slice(i,i+K));
 }
-function verifyRepresentative(machine, first, last) {
+function verifyRepresentative(machine, first, last, emit = false) {
   const sets = Array.from({length:P}, () => new Set());
   const jobs = [];
   function add(t, word) {
@@ -75,6 +75,10 @@ function verifyRepresentative(machine, first, last) {
       checked++;
     }
   }
+  if (emit) return {
+    width: K, period: P, table: sets.map(row => [...row]),
+    entries: [{machine, time: first, phase: first % P}],
+  };
   return {machine, words: jobs.length, checked};
 }
 
@@ -125,7 +129,7 @@ function checkCensus(n, base, growth, expected) {
   return missing;
 }
 
-function verifySize9(seeds, links) {
+function verifySize9(seeds, links, select = null) {
   const rows = new Array(seeds.length);
   const parents = seeds.map((_,i) => i);
   const bound = 28;
@@ -162,6 +166,32 @@ function verifySize9(seeds, links) {
   }
   const roots = [...new Set(seeds.map((_,i) => root(i)))];
   if (roots.length !== 22 || roots.filter(i=>i<9).length!==3) throw Error("wrong roots");
+  if (select === "roots") return roots;
+  if (select !== null) {
+    if (!roots.includes(select)) throw Error(`representative id must be one of: ${roots.join(",")}`);
+    const cert = verifyRepresentative(seeds[select], select<9 ? 400 : 350, select<9 ? 1600 : 1000, true);
+    cert.links = [];
+    // Orient the finite equality tree towards the verified representative.
+    // The exported delta is defined by source(x) = target(x-delta).
+    const adjacent = seeds.map(() => []);
+    for (const [id,t,other,u,shift] of links) {
+      adjacent[other].push([id,t,u,shift]);
+      adjacent[id].push([other,u,t,-shift]);
+    }
+    const seen = new Set([select]), visit = [select];
+    for (const other of visit) {
+      for (const [id,t,u,shift] of adjacent[other]) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        visit.push(id);
+        cert.links.push({
+          source: seeds[id], time: t,
+          target: seeds[other], targetTime: u, shift,
+        });
+      }
+    }
+    return cert;
+  }
   const results=roots.map(id=>({id, ...verifyRepresentative(seeds[id], id<9 ? 400 : 350, id<9 ? 1600 : 1000)}));
   return {seeds:seeds.length, groups:roots.length, checkedEqualities:links.length, results};
 }
@@ -172,6 +202,15 @@ const seeds = [
   ...checkCensus(8, readData("size_8.json"), readData("ca_growth_8.json"), [6294, 618, 247, 9, 737]),
   ...checkCensus(9, readData("size_9.json"), readData("ca_growth_9.json"), [15644, 1392, 1165, 231, 1098]),
 ];
-const results = verifySize9(seeds, readData("ca_size9_equalities.json"));
-console.log(JSON.stringify(results, null, 2));
-console.log("Sizes 8 and 9: all 240 remaining descriptions verified nonhalting.");
+const args = process.argv.slice(2);
+if (args.length === 1 && args[0] === "--lean-roots") {
+  console.log(JSON.stringify(verifySize9(seeds, readData("ca_size9_equalities.json"), "roots")));
+} else if (args.length === 2 && args[0] === "--lean-root" && /^[0-9]+$/.test(args[1])) {
+  console.log(JSON.stringify(verifySize9(seeds, readData("ca_size9_equalities.json"), Number(args[1]))));
+} else if (args.length === 0) {
+  const results = verifySize9(seeds, readData("ca_size9_equalities.json"));
+  console.log(JSON.stringify(results, null, 2));
+  console.log("Sizes 8 and 9: all 240 remaining descriptions verified nonhalting.");
+} else {
+  throw Error("Usage: node search/verify_bb110_size9.mjs [--lean-roots | --lean-root ID]");
+}

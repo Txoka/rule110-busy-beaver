@@ -52,3 +52,32 @@ remains byte-identical in both source and OLEAN. An unbuilt nine-node last
 page proves through 8+1 blocks. When the ninth node is invalid, Lean rejects
 the one-node block; neither the original page proof nor the final graph proof
 is produced.
+
+## Optional asymmetric tail checks
+
+To use the [proved asymmetric checker](ASYMMETRIC_ARCHIVE_CHECKS.md) for
+newly split blocks, add `--checker asymmetric` to the sharder command.
+The default remains `--checker legacy`. Each asymmetric block first
+declares its narrow kernel-checked theorem, then separately proves the
+unchanged legacy block statement. This avoids reduction of the old,
+wider checker during the narrow proof.
+
+For an already split, paused stage, upgrade only a selected unbuilt block:
+
+```sh
+python3 tools/shard_archive_checks.py --root "$SOURCE" --output "$OLEAN" \
+  --size 12 --checker asymmetric --upgrade-unbuilt --target PageBlock00092_032 \
+  --plan-only
+```
+
+Remove `--plan-only` to apply the upgrade. A split `Check` name can select
+all its blocks. Existing `.olean` files and their sources are untouched;
+the upgrade does not change block ranges, wrapper theorems or the build
+plan. Hand-edited unbuilt block sources are not overwritten. Use a copy
+of the stage for a scratch build, or stop all writers first.
+
+Compile `Rule110.AsymmetricArchive` from the same package root before
+checking optimized blocks (or let the build driver compile available
+transitive sources with `--build-imports`). To include the asymmetric
+and upgrade cases in the smoke test, add `--asymmetric` and supply a
+compiled core containing `AsymmetricArchive.olean`.

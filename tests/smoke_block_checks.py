@@ -13,14 +13,18 @@ def main():
     cli.add_argument("--lean",required=True)
     cli.add_argument("--compiled-core",required=True,type=Path)
     cli.add_argument("--driver",required=True,type=Path)
+    cli.add_argument("--asymmetric",action="store_true",help="also test already compiled AsymmetricArchive.olean")
     args=cli.parse_args()
     tool=Path(__file__).resolve().parents[1]/"tools"/"shard_archive_checks.py"
     rel=Path("Rule110/GeneratedArchive/Size2")
     ns="Rule110.GeneratedArchive.Size2"
     with tempfile.TemporaryDirectory(prefix="block-smoke-") as directory:
         w=Path(directory)
-        for tag in ("good","bad"):
-            stage=w/tag/"src"; out=w/tag/"compiled"
+        for mode,tag in (("legacy","good"),("legacy","bad"),("asymmetric","good"),
+                         ("asymmetric","bad"),("upgrade","good"),("upgrade","bad")):
+            if mode!="legacy" and not args.asymmetric:
+                continue
+            stage=w/mode/tag/"src"; out=w/mode/tag/"compiled"
             source=stage/rel; source.mkdir(parents=True)
             (out/"Rule110").mkdir(parents=True)
             for x in args.compiled_core.joinpath("Rule110").glob("*.olean"):
@@ -62,14 +66,34 @@ theorem graphValidated : GraphOK graph := by
             assert result.returncode==0,result.stdout+result.stderr
             source_hash=hashlib.sha256((source/"Check0000.lean").read_bytes()).digest()
             obj=out/rel/"Check0000.olean"; obj_hash=hashlib.sha256(obj.read_bytes()).digest()
-            output=subprocess.check_output(["python3",str(tool),"--root",str(stage),
-                "--output",str(out),"--size","2","--chunk","8"],text=True)
-            info=json.loads(output)
+            def shard(*extra):
+                return json.loads(subprocess.check_output(["python3",str(tool),"--root",str(stage),
+                    "--output",str(out),"--size","2","--chunk","8",*extra],text=True))
+            info=shard("--checker", "asymmetric" if mode=="asymmetric" else "legacy")
             assert info["skipped"]=={"Check0000":"compiled"},info
             assert info["targets"]=={"Check0001":{"pages":[1],"blocks":2}},info
-            assert (source/"PageBlock00001_008.lean").read_text().count("graph 1 8 1 = true")==1
+            assert (source/"PageBlock00001_008.lean").read_text().count("fastBlockCheck graph 1 8 1 = true")==1
+            if mode=="upgrade":
+                preserved="PageBlock00001_000"
+                assert build("--target",preserved).returncode==0
+                protected=source/(preserved+".lean")
+                artifact=out/rel/(preserved+".olean")
+                hashes=protected.read_bytes(),artifact.read_bytes()
+                plan=(source/"BuildPlan.json").read_bytes()
+                target="PageBlock00001_008"
+                pending=source/(target+".lean")
+                before=pending.read_bytes()
+                flags=("--checker","asymmetric","--upgrade-unbuilt","--target","Check0001")
+                preview=shard(*flags,"--plan-only")
+                assert preview["upgrades"]==[target] and pending.read_bytes()==before
+                receipt=shard(*flags)
+                assert receipt["skipped"]=={preserved:"compiled"} and receipt["upgrades"]==[target]
+                assert "theorem page1_block8_narrow" in pending.read_text()
+                assert shard(*flags)["skipped"][target]=="already asymmetric"
+                assert hashes==(protected.read_bytes(),artifact.read_bytes())
+                assert plan==(source/"BuildPlan.json").read_bytes()
             result=build()
-            print(tag, result.stdout,sep="\n",flush=True)
+            print(mode, tag, result.stdout,sep="\n",flush=True)
             assert source_hash==hashlib.sha256((source/"Check0000.lean").read_bytes()).digest()
             assert obj_hash==hashlib.sha256(obj.read_bytes()).digest()
             if tag=="good":
@@ -79,7 +103,7 @@ theorem graphValidated : GraphOK graph := by
                 assert result.returncode!=0 and "PageBlock00001_008: FAIL" in result.stdout,result.stderr
                 assert not (out/rel/"Check0001.olean").exists()
                 assert not (out/rel/"Conditional.olean").exists()
-    print("Both kernel-backed block sharder smoke cases passed.")
+    print("Kernel-backed block sharder smoke cases passed.")
 
 
 if __name__=="__main__":

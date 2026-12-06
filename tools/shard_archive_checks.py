@@ -23,12 +23,86 @@ def atomic(path, content):
     Path(file.name).replace(path)
 
 
-def render(stage, build, size, chunk, targets, plan_only):
+BLOCK_NAME = re.compile(r"PageBlock([0-9]+)_([0-9]+)")
+BLOCK_BODY = re.compile(
+    r"theorem page([0-9]+)_block([0-9]+)_ok : fastBlockCheck graph \1 \2 ([0-9]+) = true := by decide \+kernel")
+
+
+def source(ns, deps, body, external=()):
+    return "\n".join([*(f"import {ns}.{x}" for x in deps),
+                     *("import "+x for x in external),
+                     "set_option maxRecDepth 1000000","set_option maxHeartbeats 0",
+                     f"namespace {ns}","open Rule110 Rule110.Archive",
+                     *body,f"end {ns}",""])
+
+
+def block_source(ns, deps, p, lo, width, checker):
+    theorem=f"page{p}_block{lo}"
+    if checker=="legacy":
+        return source(ns,deps,[
+            f"theorem {theorem}_ok : fastBlockCheck graph {p} {lo} {width} = true := by decide +kernel"])
+    return source(ns,deps,[
+        f"theorem {theorem}_narrow : asymBlockCheck graph {p} {lo} {width} = true := by decide +kernel",
+        f"theorem {theorem}_ok : fastBlockCheck graph {p} {lo} {width} = true := by",
+        f"  change (List.range {width}).all (fun j => fastNodeCheck graph (128 * {p} + {lo} + j)) = true",
+        f"  exact asymBlock_implies_legacy graph {p} {lo} {width} {theorem}_narrow",
+    ],["Rule110.AsymmetricArchive"])
+
+
+def upgrade(dest, compiled, ns, plan, size, targets, plan_only):
+    selected=set()
+    candidates={name for name in plan if BLOCK_NAME.fullmatch(name)}
+    for name in set(targets or candidates):
+        if name in candidates:
+            selected.add(name)
+        elif NAME.fullmatch(name) and name in plan and plan[name] and all(x in candidates for x in plan[name]):
+            selected.update(plan[name])
+        else:
+            raise ValueError(f"{name}: not a previously split Check or PageBlock module")
+    skipped={}
+    pending={}
+    for name in sorted(selected):
+        if (compiled/(name+".olean")).exists():
+            skipped[name]="compiled"
+            continue
+        path=dest/(name+".lean")
+        text=path.read_text()
+        deps=plan[name]
+        if deps != ["GraphData","PageBlockSupport"]:
+            raise ValueError(f"{name}: unexpected block dependencies")
+        match=next((m for line in text.splitlines() if (m:=BLOCK_BODY.fullmatch(line))),None)
+        if match is None:
+            prefix=BLOCK_NAME.fullmatch(name)
+            page,lo=map(int,prefix.groups())
+            widths=[int(x) for x in re.findall(r"^theorem .*_narrow : asymBlockCheck graph [0-9]+ [0-9]+ ([0-9]+) = true",text,re.M)]
+            if len(widths)==1 and text==block_source(ns,deps,page,lo,widths[0],"asymmetric"):
+                skipped[name]="already asymmetric"
+                continue
+            raise ValueError(f"{name}: unsupported or modified block source")
+        page,lo,width=map(int,match.groups())
+        if (page,lo)!=tuple(map(int,BLOCK_NAME.fullmatch(name).groups())) or not 1<=width<=128-lo:
+            raise ValueError(f"{name}: invalid page range")
+        if text != block_source(ns,deps,page,lo,width,"legacy"):
+            raise ValueError(f"{name}: source does not match the ordinary generated block")
+        pending[name]=block_source(ns,deps,page,lo,width,"asymmetric")
+    if not plan_only:
+        for name in pending:
+            if (compiled/(name+".olean")).exists():
+                raise ValueError(f"{name}: target was compiled while planning; pause the builder first")
+        for name,text in pending.items():
+            atomic(dest/(name+".lean"),text)
+    return {"size":size,"checker":"asymmetric","kernel_checked":False,
+            "upgrades":sorted(pending),"skipped":skipped}
+
+
+def render(stage, build, size, chunk, targets, plan_only, checker="legacy", upgrade_unbuilt=False):
     rel=Path("Rule110","GeneratedArchive",f"Size{size}")
     dest,compiled=stage/rel,build/rel
     ns=".".join(rel.parts)
     plan_path=dest/"BuildPlan.json"
     plan=json.loads(plan_path.read_text())
+    if upgrade_unbuilt:
+        return upgrade(dest,compiled,ns,plan,size,targets,plan_only)
     graph=(dest/"GraphData.lean").read_text()
     count=COUNT.search(graph)
     if count is None:
@@ -68,7 +142,7 @@ def render(stage, build, size, chunk, targets, plan_only):
         pages_seen.update(pages)
         transforms[name]=[(p,min(128,count-128*p)) for p in pages]
 
-    info={"size":size,"chunk":chunk,"kernel_checked":False,"skipped":skipped,
+    info={"size":size,"chunk":chunk,"checker":checker,"kernel_checked":False,"skipped":skipped,
           "targets":{name:{"pages":[p for p,_ in pages],"blocks":sum((n+chunk-1)//chunk for _,n in pages)}
                      for name,pages in transforms.items()}}
     if plan_only or not transforms:
@@ -77,11 +151,6 @@ def render(stage, build, size, chunk, targets, plan_only):
         if (compiled/(name+".olean")).exists():
             raise ValueError(f"{name}: target was compiled while planning; pause the builder first")
 
-    def source(name,deps,body):
-        return "\n".join([*(f"import {ns}.{x}" for x in deps),
-                         "set_option maxRecDepth 1000000","set_option maxHeartbeats 0",
-                         f"namespace {ns}","open Rule110 Rule110.Archive",
-                         *body,f"end {ns}",""])
     # Compose every file in memory first; publish the plan last.
     pending={}
     support=dest/"PageBlockSupport.lean"
@@ -102,8 +171,7 @@ def render(stage, build, size, chunk, targets, plan_only):
                     raise ValueError(f"{mod}: generated name already exists")
                 deps=["GraphData","PageBlockSupport"]
                 theorem=f"page{p}_block{lo}_ok"
-                pending[dest/(mod+".lean")]=source(mod,deps,[
-                    f"theorem {theorem} : fastBlockCheck graph {p} {lo} {width} = true := by decide +kernel"])
+                pending[dest/(mod+".lean")]=block_source(ns,deps,p,lo,width,checker)
                 plan[mod]=deps
                 blocks.append((lo,width,theorem))
                 page_blocks.append(mod)
@@ -123,7 +191,7 @@ def render(stage, build, size, chunk, targets, plan_only):
                         *branch(blocks[k:],indent+"  ")]
             proofs+=branch(blocks,"  ")
         plan[name]=page_blocks
-        pending[dest/(name+".lean")]=source(name,page_blocks,proofs)
+        pending[dest/(name+".lean")]=source(ns,page_blocks,proofs)
     for path,text in pending.items():
         atomic(path,text)
     atomic(plan_path,json.dumps(plan,indent=2)+"\n")
@@ -138,10 +206,15 @@ def main():
     cli.add_argument("--chunk",type=int,default=16)
     cli.add_argument("--target",action="append",default=[],help="unbuilt Check module; repeatable; default all")
     cli.add_argument("--plan-only",action="store_true",help="list changes; write nothing")
+    cli.add_argument("--checker",choices=("legacy","asymmetric"),default="legacy")
+    cli.add_argument("--upgrade-unbuilt",action="store_true",
+                     help="rewrite existing unbuilt legacy PageBlocks without changing their size or plan")
     args=cli.parse_args()
+    if args.upgrade_unbuilt and args.checker!="asymmetric":
+        cli.error("--upgrade-unbuilt requires --checker asymmetric")
     if args.size<2 or not 1<=args.chunk<128: cli.error("need size ≥ 2 and 1 ≤ chunk < 128")
     try:
-        info=render(args.root,args.output,args.size,args.chunk,args.target,args.plan_only)
+        info=render(args.root,args.output,args.size,args.chunk,args.target,args.plan_only,args.checker,args.upgrade_unbuilt)
     except (OSError,ValueError) as error:
         cli.error(str(error))
     print(json.dumps(info,indent=2))

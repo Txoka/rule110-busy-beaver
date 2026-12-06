@@ -36,3 +36,26 @@ when some leaves are missing. It is not an exact result. Use
 One proof of enumeration suffices for arbitrary N. A new complete census
 still needs its own checked witnesses and coverage data; generating those
 files does not change which exact values have actually built.
+
+## Resume a long kernel replay
+
+Once the graph and external leaf modules have been generated, the
+bounded driver can resume existing checks without regenerating the proof
+source. Run it from the Lean project, so that `lean` resolves the pinned
+toolchain:
+
+```sh
+cd lean
+python3 ../tools/build_archive_lean.py --root . --output .lake/build/lib/lean \
+  --size 8 --jobs 1 --receipt /tmp/rule110-size8-build.json
+```
+
+Compile the external leaf imports first. Use `--target Check0052` to
+diagnose a graph check, or `--shard 1/8` to run a slice of the graph and
+coverage checks. Run the default target afterwards; a passing slice is
+not an exact theorem. Start with one job on a memory-limited machine.
+
+The archive generator uses balanced indexed graph lookups rather than
+repeatedly reducing large array literals. The original small-census
+sources keep their array layout via `Graph.ofPages`; both layouts use
+the same soundness theorems. Neither uses native evaluation as an axiom.

@@ -119,6 +119,19 @@ class Writer:
         self.plan[module] = [d for d in deps if not d.startswith("Rule110.")]
 
 
+def balanced_dispatch(key, values, start=0):
+    """Emit a total binary decision tree for contiguous integer addresses."""
+    def emit(lo, hi):
+        if hi-lo == 1:
+            return values[lo]
+        mid = (lo+hi)//2
+        return (f"(if {key} < {start+mid} then {emit(lo,mid)} "
+                f"else {emit(mid,hi)})")
+    if not values:
+        return "default"
+    return f"(if {key} < {start+len(values)} then {emit(0,len(values))} else default)"
+
+
 def emit_graph(out, data, n, bound, states, indices, nodes, external, witness, group):
     pages = (len(nodes)+127)//128
     page_modules, check_modules = [], []
@@ -130,11 +143,18 @@ def emit_graph(out, data, n, bound, states, indices, nodes, external, witness, g
                 nxt,d,halt,at = nodes[s]
                 opts = "none" if halt is None else f"(some {halt})"
                 pieces.append(f"⟨{core.config(states[s])},{nxt},{core.integer(d)},{opts},{core.integer(at)}⟩")
-            block.append(f"noncomputable def page{p} : Array Node := "+core.array(pieces))
+            block.append(f"noncomputable def page{p} (j : Nat) : Node := "+
+                         balanced_dispatch("j",pieces))
+        block.append(f"noncomputable def pages{z} (p j : Nat) : Node := "+
+                     balanced_dispatch("p",[f"page{i} j" for i in range(z,min(pages,z+group))],z))
         out.put(label, ["Rule110.Archive"], block)
         page_modules.append(label)
-    graph_args = core.array(f"page{i}" for i in range(pages))
-    out.put("GraphData",page_modules,[f"noncomputable def graph : Graph := ⟨{graph_args},{len(nodes)}⟩",
+    # Group pages with the same divisor that the address lookup uses.
+    branches = [f"pages{z} p (i % 128)" for z in range(0,pages,group)]
+    graph_args = balanced_dispatch("p / "+str(group),branches)
+    out.put("GraphData",page_modules,["noncomputable def nodeAt (i : Nat) : Node :=",
+                                      "  let p := i / 128",f"  {graph_args}",
+                                      f"noncomputable def graph : Graph := ⟨nodeAt,{len(nodes)}⟩",
                                       f"noncomputable def witness : Machine := {core.machine(witness)}",
                                       f"def witnessIndex : Nat := {indices[witness]}"])
     for z in range(0,pages,group):

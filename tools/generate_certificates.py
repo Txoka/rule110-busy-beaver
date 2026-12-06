@@ -83,7 +83,7 @@ def main():
             lines += [f'noncomputable def state{i} : Configuration := {config(states[i])}',f'noncomputable def node{i} : Node := ⟨state{i},{n["next"]},{integer(n["delta"])},{label},{integer(n["hit"])}⟩']
         lines += [f'noncomputable def page{page} : Array Node := '+array(f'node{i}' for i in range(start,min(start+128,len(nodes)))),'end Rule110.Generated']
         (out/(name+'.lean')).write_text('\n'.join(lines)+'\n')
-    (out/'Data.lean').write_text('\n'.join(['import '+x for x in imports]+['namespace Rule110.Generated','noncomputable def graph : Graph := ⟨'+array(f'page{i}' for i in range(len(imports)))+f',{len(nodes)}⟩','end Rule110.Generated'])+'\n')
+    (out/'Data.lean').write_text('\n'.join(['import '+x for x in imports]+['namespace Rule110.Generated','noncomputable def graph : Graph := Graph.ofPages '+array(f'page{i}' for i in range(len(imports)))+f' {len(nodes)}','end Rule110.Generated'])+'\n')
     proofs=[]
     for j in range(len(imports)):
         name=f'Check{j:03d}';proofs.append('Rule110.Generated.'+name)

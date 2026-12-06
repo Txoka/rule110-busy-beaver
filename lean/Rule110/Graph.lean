@@ -9,13 +9,15 @@ structure Node where
   hitPosition : Int := 0
   deriving Inhabited
 
+/-- The proof only needs indexed access, not an array representation. A generated
+    balanced dispatcher lets the kernel reduce one path instead of a full array. -/
 structure Graph where
-  pages : Array (Array Node)
+  node : Nat → Node
   count : Nat
   deriving Inhabited
 
-def Graph.node (g : Graph) (i : Nat) : Node :=
-  (g.pages.getD (i/128) #[]).getD (i%128) default
+def Graph.ofPages (pages : Array (Array Node)) (count : Nat) : Graph :=
+  ⟨fun i => (pages.getD (i/128) #[]).getD (i%128) default, count⟩
 
 def progressCheck (g : Graph) (n : Node) (expected : Option Nat) : Bool :=
   safeCheck n.state && decide (n.next<g.count) &&

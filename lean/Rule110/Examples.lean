@@ -13,7 +13,7 @@ example : safeCheck haltWord = false := by decide +kernel
 example : stepCheck zero ones 0 = false := by decide +kernel
 example : safeCheck ⟨#[],⟨0,0⟩,#[false]⟩ = false := by decide +kernel
 
-noncomputable def demo : Graph := ⟨#[#[⟨zero,0,0,none,0⟩,⟨ones,0,0,none,0⟩]],2⟩
+noncomputable def demo : Graph := Graph.ofPages #[#[⟨zero,0,0,none,0⟩,⟨ones,0,0,none,0⟩]] 2
 noncomputable def verifiedDemo : VerifiedGraph := { toGraph := demo, valid := by decide +kernel }
 theorem zero_never_halts : Nonhalting zero.tape := by
   have h := graph_nonhalting demo verifiedDemo.valid ⟨0,by decide +kernel⟩ (by decide +kernel)

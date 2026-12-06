@@ -129,9 +129,10 @@ def choose(machine, entry, period, template, max_extra, early=False):
     raise ValueError(f"{machine}: no compatible splice cut with {max_extra} extra copies")
 
 
-def render(data, name, chunk):
+def render(data, name, chunk, cone_prefix=False):
     pre, pre_delta, frames, delta, cuts, p, extra = data
-    L = ["import Rule110.GrowingWord", "", "namespace Rule110.GeneratedGrowing." + name,
+    imports = "Rule110.ConePrefix" if cone_prefix else "Rule110.GrowingWord"
+    L = [f"import {imports}", "", "namespace Rule110.GeneratedGrowing." + name,
          "open Rule110.GrowingWord Rule110.WindowCertificate",
          "set_option maxHeartbeats 0", "set_option maxRecDepth 1000000", ""]
     add = L.append
@@ -153,14 +154,19 @@ def render(data, name, chunk):
         end = min(j+chunk,len(pre_delta))
         a = "program" if j == 0 else f"s{j}"
         if j: add(f"def {a} : Configuration := {lit(pre[j])}")
-        items = [f"⟨{lit(pre[i+1])}, ({pre_delta[i]} : Int)⟩"
-                 if i+1 < end else
-                 f"⟨{'f0.state' if end == len(pre_delta) else 's'+str(end)}, ({pre_delta[i]} : Int)⟩"
-                 for i in range(j,end)]
-        add(f"def prefix{j} : List Edge := ["+",\n".join(items)+"]")
-        add(f"theorem nonhalt{j} : Nonhalting {a}.tape := by")
-        add(f"  exact extend_nonhalting (fastPrefix_sound {a} prefix{j} (by decide +kernel)) "+
-            ("pump" if end == len(pre_delta) else f"nonhalt{end}"))
+        next_proof = "pump" if end == len(pre_delta) else f"nonhalt{end}"
+        target = "f0.state" if end == len(pre_delta) else f"s{end}"
+        if cone_prefix:
+            add(f"theorem nonhalt{j} : Nonhalting {a}.tape :=")
+            d = sum(pre_delta[j:end])
+            add(f"  Rule110.ConePrefix.from_later {a} {target} {end-j} ({d} : Int) (by decide +kernel) {next_proof}")
+        else:
+            items = [f"⟨{lit(pre[i+1])}, ({pre_delta[i]} : Int)⟩"
+                     if i+1 < end else f"⟨{target}, ({pre_delta[i]} : Int)⟩"
+                     for i in range(j,end)]
+            add(f"def prefix{j} : List Edge := ["+",\n".join(items)+"]")
+            add(f"theorem nonhalt{j} : Nonhalting {a}.tape := by")
+            add(f"  exact extend_nonhalting (fastPrefix_sound {a} prefix{j} (by decide +kernel)) {next_proof}")
     if starts:
         add("theorem nonhalting : Nonhalting program.tape := nonhalt0")
     else:
@@ -192,9 +198,11 @@ def main():
     parser.add_argument("--out",type=Path,default=ROOT/"lean"/"Rule110"/"GeneratedGrowing")
     parser.add_argument("--max-extra",type=int,default=15)
     parser.add_argument("--early",action="store_true",help="look for a shorter earlier checked entry")
-    parser.add_argument("--chunk",type=int,default=12)
+    parser.add_argument("--cone-prefix",action="store_true",help="verify the finite prefix in packed causal blocks")
+    parser.add_argument("--chunk",type=int,help="prefix chunk size (12 stepwise or 56 for cone mode by default)")
     args=parser.parse_args()
-    if args.chunk<1:parser.error("--chunk must be positive")
+    chunk = args.chunk if args.chunk is not None else (56 if args.cone_prefix else 12)
+    if chunk<1:parser.error("--chunk must be positive")
     args.out.mkdir(parents=True,exist_ok=True)
     records=load_records(args.size,args.source)
     indices=range(len(records)) if args.all else (args.index,)
@@ -205,7 +213,7 @@ def main():
             parser.error(f"index must be between 0 and {len(records)-1}")
         data=choose(*records[i],args.max_extra,args.early)
         name=f"Size{args.size}Case{i:04d}"
-        (args.out/(name+".lean")).write_text(render(data,name,args.chunk))
+        (args.out/(name+".lean")).write_text(render(data,name,chunk,args.cone_prefix))
         print(f"Rule110.GeneratedGrowing.{name}: {records[i][0]}, entry {len(data[0])-1}, "
               f"period {len(data[3])}, copies added to archive entry {data[-1]}", flush=True)
 

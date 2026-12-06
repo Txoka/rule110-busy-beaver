@@ -105,4 +105,32 @@ theorem packedPrefix_sound (s : Configuration) (es : List Edge)
     · simp only [List.length_cons, endpoint, run_succ_start]
       exact (run_respects st es.length).trans he
 
+/-- Sample the padded entry tape once; shift and mask that packed sample to
+    test all overlapping windows without resampling the tape at each start. -/
+def packedEntryCheck (rows : Table) (k phase : Nat) (s : Configuration) : Bool :=
+  let p := s.left.size*s.right.size
+  let lo := -(k:Int)-(p:Int)
+  let hi := (s.center.size:Int)+(p:Int)
+  let span := (hi-lo).toNat
+  let word := packed s.tape lo (span+k)
+  decide s.Valid && (List.range span).all (fun (j : Nat) =>
+    allowed rows phase ((word >>> j) % 2^k))
+
+theorem packedEntry_sound {rows : Table} {k phase : Nat} {s : Configuration}
+    (h : packedEntryCheck rows k phase s = true) : good rows k phase s.tape := by
+  apply entry_sound
+  simp only [packedEntryCheck,Bool.and_eq_true] at h
+  simp only [entryCheck,Bool.and_eq_true,intervalCheck]
+  refine ⟨h.1, List.all_eq_true.mpr ?_⟩
+  let p := s.left.size*s.right.size
+  let lo := -(k:Int)-(p:Int)
+  let hi := (s.center.size:Int)+(p:Int)
+  let span := (hi-lo).toNat
+  intro j hj
+  have hjn : j<span := List.mem_range.mp hj
+  have h0 := List.all_eq_true.mp h.2 j hj
+  change allowed rows phase (((packed s.tape lo (span+k)) >>> j) % 2^k) = true at h0
+  rw [packed_crop s.tape lo (span+k) k j (by omega)] at h0
+  exact h0
+
 end Rule110.WindowCertificate

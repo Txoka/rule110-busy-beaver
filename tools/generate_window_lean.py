@@ -169,7 +169,7 @@ def generate(cert, name, batch, prefix_batch, selected=None):
             raise ValueError("invalid entry phase")
         decl, _ = emit_path(seed, n, str(idx))
         decl += [
-            f"theorem entry{idx}_ok : entryCheck rows {k} {phase} state{idx}_{n} = true := by decide +kernel",
+            f"theorem entry{idx}_ok : packedEntryCheck rows {k} {phase} state{idx}_{n} = true := by decide +kernel",
         ]
         write(f"Entry{idx:02}", [f"{ns}.Data","Rule110.Machine","Rule110.WindowPrefix"], decl)
         finals.append((idx,n,phase))
@@ -208,7 +208,7 @@ def generate(cert, name, batch, prefix_batch, selected=None):
         body += [f"theorem seed{idx}_nonhalting : Nonhalting seed{idx}.tape := by",
                  f"  rw [← Machine.config_tape]",
                  f"  exact extend_nonhalting prefix{idx}_ok",
-                 f"    (nonhalting closed (by decide) (by decide : {phase}<{period}) (entry_sound entry{idx}_ok))",
+                 f"    (nonhalting closed (by decide) (by decide : {phase}<{period}) (packedEntry_sound entry{idx}_ok))",
                  f"#print axioms seed{idx}_nonhalting"]
     write("Verified", imports, body+link_finals)
     print(f"cd lean && lake build {ns}.Verified")

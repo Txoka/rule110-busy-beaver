@@ -7,6 +7,7 @@ window interval, including periodic tails. Generated files are not proof
 receipts: run the printed lake command before making a formal claim.
 """
 import argparse
+import gzip
 import json
 from pathlib import Path
 import re
@@ -214,14 +215,29 @@ def generate(cert, name, batch, prefix_batch, selected=None):
     print(f"cd lean && lake build {ns}.Verified")
 
 
+def read_table(path):
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8") as file:
+            return json.load(file)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def aggregate(args):
     if args.name or args.entry_index is not None:
-        raise ValueError("--all-size8 and --all-size9 do not take --name or --entry-index")
+        raise ValueError("aggregate builds do not take --name or --entry-index")
     if args.all_size8:
         names = [f"Size8G{i}" for i in range(3)]
         for i, name in enumerate(names):
             generate(run_export(i,None),name,args.bucket_batch,args.prefix_batch)
         total = "Size8"
+    elif args.all_size10:
+        folder = ROOT / ("research/computational-frontier/rule110-size12-replay/"
+                         "rule110-size11-replay/rule110-size10-replay/size10-probe")
+        names = [f"Size10T{i:02}" for i in range(24)]
+        for i, name in enumerate(names):
+            generate(read_table(folder / f"table-{i:02}.json.gz"),
+                     name, args.bucket_batch, args.prefix_batch)
+        total = "Size10Tables"
     else:
         roots = json.loads(subprocess.check_output(
             ["node", str(ROOT/"search/verify_bb110_size9.mjs"), "--lean-roots"],
@@ -241,20 +257,21 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--all-size8", action="store_true", help="emit all nine size-8 frontier proofs")
     source.add_argument("--all-size9", action="store_true", help="emit all size-9 components, including their size-8 roots")
+    source.add_argument("--all-size10", action="store_true", help="emit the 24 stored size-10 window-table proofs")
     source.add_argument("--size8-group", type=int, choices=range(3))
     source.add_argument("--size9-root", type=int, help="representative ID from the archived equality forest")
-    source.add_argument("--input", type=Path, help="custom JSON with width, period, table and entry records")
+    source.add_argument("--input", type=Path, help="custom JSON or JSON.gz with width, period, table and entry records")
     parser.add_argument("--name", help="generated module name (required with --input)")
     parser.add_argument("--bucket-batch", type=int, default=16)
     parser.add_argument("--prefix-batch", type=int, default=16)
     parser.add_argument("--entry-index", type=int, help="emit only this entry proof for a faster checkpoint")
     args = parser.parse_args()
-    if args.all_size8 or args.all_size9:
+    if args.all_size8 or args.all_size9 or args.all_size10:
         aggregate(args)
         return
     if args.input and not args.name:
         parser.error("--input requires --name")
-    data = json.loads(args.input.read_text()) if args.input else run_export(args.size8_group,args.size9_root)
+    data = read_table(args.input) if args.input else run_export(args.size8_group,args.size9_root)
     name = args.name or (f"Size8G{args.size8_group}" if args.size8_group is not None else f"Size9R{args.size9_root}")
     generate(data,name,args.bucket_batch,args.prefix_batch,args.entry_index)
 

@@ -30,8 +30,10 @@ time zero. The automaton itself continues evolving after this event.
 | 12 | **1,694** | Computationally exact |
 
 The Lean endpoint names are `Rule110.Results.exact_2` through `exact_7`.
-Theorems `lower_8` through `lower_10` establish witnesses only; the
-computational upper bounds at sizes 8–12 have not been formalized in Lean.
+Theorems `lower_8` through `lower_10` establish witnesses only. The optional
+Lean module [`Rule110.ConeWitnesses`](lean/Rule110/ConeWitnesses.lean) checks
+witness lower bounds for sizes 11 and 12. The computational upper bounds at
+sizes 8–12 have not been formalized in Lean.
 Sizes 0 and 1 have no admissible description because both tails must be
 nonempty (see [`EmptyCases.lean`](lean/Rule110/EmptyCases.lean)); they have
 no attaining witness. The formal build is recorded in

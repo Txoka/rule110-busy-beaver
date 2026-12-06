@@ -12,6 +12,43 @@ import signal
 import tempfile
 
 
+def imports(path):
+    """Read the simple module headers emitted by Lean and the exporters."""
+    depth=0
+    with path.open(encoding="utf-8") as handle:
+        for raw in handle:
+            line=""
+            i=0
+            while i<len(raw):
+                pair=raw[i:i+2]
+                if pair=="/-":
+                    depth+=1
+                    i+=2
+                elif pair=="-/" and depth:
+                    depth-=1
+                    i+=2
+                elif pair=="--" and not depth:
+                    break
+                else:
+                    if not depth:
+                        line+=raw[i]
+                    i+=1
+            header=line.strip().split()
+            if not header or header==["prelude"] or header==["module"]:
+                continue
+            while header and header[0] in ("public","private","meta"):
+                header=header[1:]
+            if not header or header[0]!="import":
+                return
+            for name in header[1:]:
+                # Lean's `import all` imports the same module path.
+                if name=="all":
+                    continue
+                if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*",name):
+                    raise ValueError(f"{path}: unsupported module path: {name}")
+                yield name
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, required=True, help="Lean source root directory")
@@ -27,7 +64,13 @@ def main():
                            help="build one 1-based check shard; selects Check and Split modules")
     ap.add_argument("--receipt", type=Path, help="write a JSON checkpoint for this selection")
     ap.add_argument("--plan-only", action="store_true", help="show selected modules without invoking Lean")
+    ap.add_argument("--build-imports", action="store_true",
+                    help="build available transitive Lean source imports under the same job bound")
+    ap.add_argument("--source-root", type=Path, action="append", default=[],
+                    help="additional Lean source root for --build-imports; repeatable")
     args = ap.parse_args()
+    if args.source_root and not args.build_imports:
+        ap.error("--source-root requires --build-imports")
     if args.jobs < 1:
         ap.error("jobs must be positive")
     root, dest = args.root.resolve(), args.output.resolve()
@@ -61,12 +104,59 @@ def main():
             ap.error("build plan contains neither Exact nor Conditional")
     wanted = set()
     visiting = set()
+    archival = set(plan)
+    sources = {}
+    seen_imports = {}
+    namespace = ".".join(module.parts)
+    env = dict(os.environ)
+    env["LEAN_PATH"] = os.pathsep.join(str(Path(x).resolve()) for x in
+        (str(dest),*env.get("LEAN_PATH","").split(os.pathsep)) if x)
+    source_roots = [root,*[p.resolve() for p in args.source_root]]
+    library_roots = [Path(p) for p in env["LEAN_PATH"].split(os.pathsep) if p]
+    if args.build_imports:
+        try:
+            prefix=Path(subprocess.check_output([args.lean,"--print-prefix"],text=True).strip())
+            library_roots.append(prefix/"lib"/"lean")
+        except (OSError,subprocess.CalledProcessError) as exc:
+            ap.error(f"failed to locate the chosen Lean toolchain: {exc}")
+
+    def source(name):
+        return sources[name] if name not in archival else (root,root/module/(name+".lean"))
+
+    def object_path(name):
+        rel=Path(*name.split(".")) if name not in archival else module/name
+        return dest/rel.with_suffix(".olean")
+
+    def include_imports(name):
+        leanroot, src = source(name)
+        observed = list(imports(src))
+        seen_imports[name] = observed
+        for imported in observed:
+            left = imported.removeprefix(namespace+".")
+            if left in archival and imported.startswith(namespace+"."):
+                if left not in plan[name]:
+                    plan[name].append(left)
+                continue
+            rel=Path(*imported.split("."))
+            hit=next(((p,p/rel.with_suffix(".lean")) for p in source_roots
+                      if (p/rel.with_suffix(".lean")).is_file()),None)
+            if hit is None:
+                if not any((p/rel.with_suffix(".olean")).is_file() for p in library_roots):
+                    ap.error(f"{src}: missing source or compiled module {imported}")
+                continue
+            if imported not in plan:
+                sources[imported]=hit
+                plan[imported]=[]
+            if imported not in plan[name]:
+                plan[name].append(imported)
 
     def include(name):
         if name in visiting:
             ap.error("dependency cycle involving "+name)
         if name not in wanted:
             visiting.add(name)
+            if args.build_imports:
+                include_imports(name)
             for d in plan[name]:
                 include(d)
             visiting.remove(name)
@@ -98,22 +188,15 @@ def main():
     logs = dest / "archive-logs" / f"Size{args.size}"
     logs.mkdir(parents=True, exist_ok=True)
     (dest / module).mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ)
-    env["LEAN_PATH"] = os.pathsep.join(x for x in (str(dest),env.get("LEAN_PATH","")) if x)
-
-    def outfile(name):
-        return dest / module / (name+".olean")
-
     def build(name):
-        src = root / module / (name+".lean")
-        obj = outfile(name)
-        deps = [outfile(d) for d in plan[name]]
-        for line in src.read_text().splitlines():
-            if not line.startswith("import "):
-                break
-            imported = Path(*line[len("import "):].split(".")).with_suffix(".olean")
-            direct = next((Path(p)/imported for p in env["LEAN_PATH"].split(os.pathsep)
-                           if (Path(p)/imported).exists()), None)
+        leanroot, src = source(name)
+        obj = object_path(name)
+        obj.parent.mkdir(parents=True,exist_ok=True)
+        deps = [object_path(d) for d in plan[name]]
+        observed=seen_imports[name] if name in seen_imports else imports(src)
+        for imported in observed:
+            imported = Path(*imported.split(".")).with_suffix(".olean")
+            direct = next((p/imported for p in library_roots if (p/imported).exists()), None)
             if direct is not None:
                 deps.append(direct)
             else:
@@ -131,8 +214,8 @@ def main():
             with tempfile.NamedTemporaryFile(mode="w",dir=logs,delete=False) as f:
                 diagnostic=Path(f.name)
                 try:
-                    op = subprocess.run([args.lean,"--root="+str(root),"-j1","-o",str(candidate),str(src)],
-                                        cwd=root,env=env,stdout=f,stderr=subprocess.STDOUT,text=True)
+                    op = subprocess.run([args.lean,"--root="+str(leanroot),"-j1","-o",str(candidate),str(src)],
+                                        cwd=leanroot,env=env,stdout=f,stderr=subprocess.STDOUT,text=True)
                     rc=op.returncode
                 except OSError as exc:
                     f.write(str(exc)+"\n")

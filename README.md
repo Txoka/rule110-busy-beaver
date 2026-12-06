@@ -90,6 +90,7 @@ Lower `--jobs` to one when memory is limited.
 - `FiniteCheck.lean`: sound finite transition and halt-word absence checks.
 - `Graph.lean`: finite graph certificates, exact times, nonhalting, and checker soundness.
 - `Machine.lean`: the stated bitstring input model and exhaustive enumeration coverage.
+- [`Archive.lean`](ARCHIVE_CENSUS.md): checked census graphs, exhaustive split lookup, and separate nonhalting-leaf manifests.
 - `Generated/`: untrusted graph data and kernel-checked batch certificates.
 - `Pumping.lean`: general pumping-family and word-commutation lemmas; concrete growing-word certificates are not yet exported to Lean.
 - `ZFCQuotient.lean`, `ZFCBound.lean`: concrete tag quotient, unreachable padding, and conditional bound arithmetic.

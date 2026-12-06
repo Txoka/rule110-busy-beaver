@@ -1,0 +1,53 @@
+{
+  "exactValue": 1694,
+  "windowCertificates": 471,
+  "transitions": 8120350,
+  "pieceCertificates": 16,
+  "lastPiece": {
+    "steps": [
+      [
+        56,
+        -54
+      ],
+      [
+        30,
+        -8
+      ],
+      [
+        30,
+        -8
+      ],
+      [
+        7,
+        0
+      ]
+    ],
+    "common": 840,
+    "results": [
+      {
+        "oldCut": 1200,
+        "min": 133,
+        "max": 3386,
+        "jumpA": -810,
+        "jumpB": -224
+      },
+      {
+        "oldCut": 3650,
+        "min": 3434,
+        "max": 3888,
+        "jumpA": -224,
+        "jumpB": -224
+      },
+      {
+        "oldCut": 4310,
+        "min": 3939,
+        "max": 4789,
+        "jumpA": -224,
+        "jumpB": 0
+      }
+    ]
+  },
+  "unresolvedDescriptions": 0,
+  "remainingSweepRepresentatives": 0,
+  "groups": []
+}

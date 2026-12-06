@@ -14,41 +14,49 @@ time zero. The automaton itself continues evolving after this event.
 
 ## Numerical results
 
-| Size | Value/status |
-|---:|---:|
-| 0, 1 | 0 by the empty-class convention |
-| 2 | 53 |
-| 3 | 54 |
-| 4 | 222 |
-| 5 | 451 |
-| 6 | 453 |
-| 7 | 455 |
-| 8 | **737** (computational certificate; not Lean-formalized) |
-| 9 | **1,098** (computational certificate; not Lean-formalized) |
-| 10 | at least 1099 |
+| Size | Value | Verification |
+|---:|---:|:---|
+| 0, 1 | 0 | Empty by convention; Lean proves there are no admissible descriptions |
+| 2 | 53 | Lean exact |
+| 3 | 54 | Lean exact |
+| 4 | 222 | Lean exact |
+| 5 | 451 | Lean exact |
+| 6 | 453 | Lean exact |
+| 7 | 455 | Lean exact |
+| 8 | **737** | Computationally exact |
+| 9 | **1,098** | Computationally exact |
+| 10 | **1,099** | Computationally exact |
+| 11 | **1,099** | Computationally exact |
+| 12 | **1,694** | Computationally exact |
 
-The Lean endpoint names are `Rule110.Results.exact_2` through `exact_7`,
-and witness theorems `lower_8` through `lower_10`. Completed verification
-status is recorded in REPOSITORY_BUILD_LOG.txt. A generated theorem source
-is not itself a successful build receipt.
+The Lean endpoint names are `Rule110.Results.exact_2` through `exact_7`.
+Theorems `lower_8` through `lower_10` establish witnesses only; the
+computational upper bounds at sizes 8–12 have not been formalized in Lean.
+Sizes 0 and 1 have no admissible description because both tails must be
+nonempty (see [`EmptyCases.lean`](lean/Rule110/EmptyCases.lean)); they have
+no attaining witness. The formal build is recorded in
+[`REPOSITORY_BUILD_LOG.txt`](REPOSITORY_BUILD_LOG.txt).
 
-The larger witnesses are `(1,empty,0010100)`, `(0,empty,00010111)`, and
-`(01,empty,00000101)`. The finite-window checkers below complete the size-8
-and size-9 censuses:
+| Size | Descriptions | Halt | Never halt | Example maximizing `(L,C,R)` |
+|---:|---:|---:|---:|:---|
+| 8 | 7,168 | 6,294 | 874 | `(1, empty, 0010100)` |
+| 9 | 18,432 | 15,644 | 2,788 | `(0, empty, 00010111)` |
+| 10 | 46,080 | 37,770 | 8,310 | `(01, empty, 00000101)` |
+| 11 | 112,640 | 89,583 | 23,057 | `(01, 0, 00001010)` |
+| 12 | 270,336 | 210,581 | 59,755 | `(01100101010, empty, 1)` |
 
-| Size | Descriptions | Halting | Cycles | Growing-word | Closed by finite windows |
-|---:|---:|---:|---:|---:|---:|
-| 8 | 7,168 | 6,294 | 618 | 247 | 9 |
-| 9 | 18,432 | 15,644 | 1,392 | 1,165 | 231 |
+The size-10 and size-11 witnesses describe the same infinite tape: size
+11 counts one more right-tail bit as part of the center.
 
-The Lean results at sizes 8 and 9 remain the lower bounds `lower_8` and
-`lower_9`. Size 10 still has 1,019 unresolved raw descriptions. Their
-retained trajectories were searched to 53,000 generations; this is a search
-limit, never an upper bound.
+The [computational replay](research/computational-frontier/README.md)
+checks the retained census, the closure of the size-10 frontier, and
+the exhaustive size-11 and size-12 classifications. It uses exact shifted
+equalities, finite-window invariants, and separated-piece recurrences;
+a finite simulation cutoff is never used to prove nonhalting.
 
-To generate kernel-checkable Lean sources for the finite-window nonhalting
-certificates, see [WINDOW_PROOFS.md](WINDOW_PROOFS.md). An export is not a
-completed Lean build or an exact-value theorem for size 8 or 9.
+To generate kernel-checkable Lean sources for specific finite-window
+nonhalting certificates, see [WINDOW_PROOFS.md](WINDOW_PROOFS.md).
+An export is not a completed Lean build or an exact-value theorem.
 
 ## Build the formal proofs
 
@@ -91,6 +99,14 @@ axioms, or `native_decide` are used. Standard Lean logical axioms are reported
 in the audit log.
 
 ## Search and computational checks
+
+For the full computational replay through size 12, use Git, Node.js 24 and Python 3:
+
+```sh
+sh research/computational-frontier/replay.sh
+```
+
+The earlier checkers can also be run separately:
 
 ```sh
 python3 search/verify_bb110.py

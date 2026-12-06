@@ -24,7 +24,7 @@ time zero. The automaton itself continues evolving after this event.
 | 6 | 453 |
 | 7 | 455 |
 | 8 | **737** (computational certificate; not Lean-formalized) |
-| 9 | at least 1098 |
+| 9 | **1,098** (computational certificate; not Lean-formalized) |
 | 10 | at least 1099 |
 
 The Lean endpoint names are `Rule110.Results.exact_2` through `exact_7`,
@@ -33,14 +33,18 @@ status is recorded in REPOSITORY_BUILD_LOG.txt. A generated theorem source
 is not itself a successful build receipt.
 
 The larger witnesses are `(1,empty,0010100)`, `(0,empty,00010111)`, and
-`(01,empty,00000101)`. The size-8 census contains 6,294 halting descriptions,
-618 cycle certificates, 247 growing-word certificates, and nine descriptions
-closed by the finite-window checker below. Its largest first halting time is
-737. The Lean result at size 8 remains `lower_8`.
+`(01,empty,00000101)`. The finite-window checkers below complete the size-8
+and size-9 censuses:
 
-Sizes 9 and 10 retain 231 and 1019 unresolved raw descriptions, respectively.
-Their retained trajectories were searched to 53,000 generations. This is a
-search limit, never an upper bound.
+| Size | Descriptions | Halting | Cycles | Growing-word | Closed by finite windows |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 7,168 | 6,294 | 618 | 247 | 9 |
+| 9 | 18,432 | 15,644 | 1,392 | 1,165 | 231 |
+
+The Lean results at sizes 8 and 9 remain the lower bounds `lower_8` and
+`lower_9`. Size 10 still has 1,019 unresolved raw descriptions. Their
+retained trajectories were searched to 53,000 generations; this is a search
+limit, never an upper bound.
 
 ## Build the formal proofs
 
@@ -89,6 +93,7 @@ python3 search/verify_bb110.py
 python3 search/verify_frontier.py
 python3 search/verify_ca.py
 node search/verify_bb110_size8.js
+node search/verify_bb110_size9.mjs
 ```
 
 These separately implemented checks cover the retained finite cases and
@@ -97,13 +102,17 @@ reproduction. The growing-word census at sizes 8–10 remains Python checked,
 not a Lean endpoint theorem. The deeper 53,000-step searches were not separately
 reproduced by that checker.
 
-The Node checker (no dependencies) matches all nine size-8 cases to the
-retained census. It checks each halt-free prefix and entry into a set of
-allowed 150-bit factors indexed by time modulo 12. It audits closure for
-every 152-bit input with three allowed overlapping factors and checks that
-no allowed factor contains the halt word. Together with the Python census
-checks this gives the computational upper bound at size 8. The retained
-JSON files are unchanged historical inputs.
+The standalone size-8 Node checker matches all nine remaining size-8 cases
+to the retained census. The size-9 checker covers those cases plus the 231
+open size-9 cases, verifying 218 shifted configuration equalities from
+[`data/ca_size9_equalities.json`](data/ca_size9_equalities.json) to reduce
+the 240 descriptions to 22 representative trajectories. It verifies
+halt-free prefixes and entry into sets of allowed 150-bit factors indexed
+by time modulo 12. For every 152-bit input with three allowed overlapping
+factors, the update must be allowed at the next phase; no allowed factor
+contains the halt word. Together with the Python census checks, these
+dependency-free Node checks give computational upper bounds at sizes 8
+and 9. The original census JSON files remain unchanged historical inputs.
 
 For a new search (outputs are written under `runs/search/`):
 

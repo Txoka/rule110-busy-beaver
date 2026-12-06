@@ -7,7 +7,6 @@ window interval, including periodic tails. Generated files are not proof
 receipts: run the printed lake command before making a formal claim.
 """
 import argparse
-import gzip
 import json
 from pathlib import Path
 import re
@@ -42,7 +41,14 @@ def bits_le(bits):
     return int(bits[::-1], 2)
 
 
-def generate(cert, name, batch, prefix_batch, selected=None):
+def lean_tree(words):
+    if not words:
+        return ".none"
+    mid = len(words)//2
+    return f"(.node {words[mid]} {lean_tree(words[:mid])} {lean_tree(words[mid+1:])})"
+
+
+def generate(cert, name, batch, prefix_batch, selected=None, tree=False):
     if not re.fullmatch(r"[A-Z][A-Za-z0-9_]*", name):
         raise ValueError("use a Lean module name beginning with a capital letter")
     if batch<1 or prefix_batch<1:
@@ -59,9 +65,21 @@ def generate(cert, name, batch, prefix_batch, selected=None):
     folder.mkdir(parents=True, exist_ok=True)
     ns = f"Rule110.GeneratedWindows.{name}"
 
+    names = {
+        "batchCheck": "treeBatchCheck", "bucketCheck": "treeBucketCheck",
+        "batch_sound": "treeBatch_sound", "Checked": "TreeChecked",
+        "packedEntryCheck": "treeEntryCheck", "packedEntry_sound": "treeEntry_sound",
+        "nonhalting closed": "tree_nonhalting closed",
+    }
+    substitutions = re.compile("|".join(r"\b"+re.escape(x)+r"\b" for x in names))
+    typ = "Tree" if tree else "Array Nat"
+    empty = ".none" if tree else "#[]"
+
     def write(file, imports, body):
         header = [*(f"import {imp}" for imp in imports), *OPTS, f"namespace {ns}",
-                  "open Rule110 Rule110.WindowCertificate"]
+                  "open Rule110 Rule110.WindowCertificate" + (" Rule110.TreeWindow" if tree else "")]
+        if tree:
+            body = [substitutions.sub(lambda m: names[m.group()], line) for line in body]
         (folder/f"{file}.lean").write_text("\n".join([*header, *body, f"end {ns}", ""]), encoding="utf-8")
 
     modules = []
@@ -72,15 +90,15 @@ def generate(cert, name, batch, prefix_batch, selected=None):
                 raise ValueError("malformed window")
             x = bits_le(w)
             bins[x % BUCKETS].add(x)
-        data = ["#["+",".join(map(str,sorted(xs)))+"]" for xs in bins]
+        data = [lean_tree(sorted(xs)) if tree else "#["+",".join(map(str,sorted(xs)))+"]" for xs in bins]
         mod = f"DataP{phase:02}"
         modules.append(f"{ns}.{mod}")
         expression = dispatch([f"bucket{phase}_{b}" for b in range(BUCKETS)], "b")
-        write(mod, ["Rule110.WindowCertificate"],
-              [*(f"def bucket{phase}_{b} : Array Nat := {ws}" for b, ws in enumerate(data)),
-               f"def phase{phase} (b : Nat) : Array Nat := if b < {BUCKETS} then {expression} else #[]"])
+        write(mod, ["Rule110.TreeWindow" if tree else "Rule110.WindowCertificate"],
+              [*(f"def bucket{phase}_{b} : {typ} := {ws}" for b, ws in enumerate(data)),
+               f"def phase{phase} (b : Nat) : {typ} := if b < {BUCKETS} then {expression} else {empty}"])
     expression = dispatch([f"phase{p} b" for p in range(period)], "p")
-    write("Data", modules, [f"def rows (p b : Nat) : Array Nat := if p < {period} then {expression} else #[]"])
+    write("Data", modules, [f"def rows (p b : Nat) : {typ} := if p < {period} then {expression} else {empty}"])
 
     phases = []
     for phase in range(period):
@@ -134,18 +152,28 @@ def generate(cert, name, batch, prefix_batch, selected=None):
             decl += [f"def state{idx}_{end} : Configuration := {config(states[end])}"]
         for b in starts:
             end = min(n,b+prefix_batch)
-            edges = ",".join(
-                f"⟨{(f'state{idx}_{j}' if j==end else config(states[j]))},{integer(deltas[j-1])}⟩"
-                for j in range(b+1,end+1)
-            )
-            state = f"state{idx}_{b}"
-            decl += [
-                f"def path{idx}_{b} : List Edge := [{edges}]",
-                f"theorem path{idx}_{b}_ok : packedPrefixCheck {state} path{idx}_{b} = true := by decide +kernel",
-                f"theorem part{idx}_{b} : (∀ m : Nat, m<{end-b} → Safe (run m {state}.tape)) ∧",
-                f"    ShiftEq (run {end-b} {state}.tape) state{idx}_{end}.tape :=",
-                f"  packedPrefix_sound {state} path{idx}_{b} path{idx}_{b}_ok",
-            ]
+            if tree:
+                state = f"state{idx}_{b}"
+                target = f"state{idx}_{end}"
+                d = integer(sum(deltas[b:end]))
+                decl += [
+                    f"theorem part{idx}_{b} : (∀ m : Nat, m<{end-b} → Safe (run m {state}.tape)) ∧",
+                    f"    ShiftEq (run {end-b} {state}.tape) {target}.tape :=",
+                    f"  Rule110.ConePrefix.sound {state} {target} {end-b} {d} (by decide +kernel)",
+                ]
+            else:
+                edges = ",".join(
+                    f"⟨{(f'state{idx}_{j}' if j==end else config(states[j]))},{integer(deltas[j-1])}⟩"
+                    for j in range(b+1,end+1)
+                )
+                state = f"state{idx}_{b}"
+                decl += [
+                    f"def path{idx}_{b} : List Edge := [{edges}]",
+                    f"theorem path{idx}_{b}_ok : packedPrefixCheck {state} path{idx}_{b} = true := by decide +kernel",
+                    f"theorem part{idx}_{b} : (∀ m : Nat, m<{end-b} → Safe (run m {state}.tape)) ∧",
+                    f"    ShiftEq (run {end-b} {state}.tape) state{idx}_{end}.tape :=",
+                    f"  packedPrefix_sound {state} path{idx}_{b} path{idx}_{b}_ok",
+                ]
         if n==0:
             pre = "⟨by intro m hm; omega, ShiftEq.refl _⟩"
         else:
@@ -172,7 +200,7 @@ def generate(cert, name, batch, prefix_batch, selected=None):
         decl += [
             f"theorem entry{idx}_ok : packedEntryCheck rows {k} {phase} state{idx}_{n} = true := by decide +kernel",
         ]
-        write(f"Entry{idx:02}", [f"{ns}.Data","Rule110.Machine","Rule110.WindowPrefix"], decl)
+        write(f"Entry{idx:02}", [f"{ns}.Data","Rule110.Machine","Rule110.WindowPrefix"] + (["Rule110.ConePrefix"] if tree else []), decl)
         finals.append((idx,n,phase))
         present[seed] = str(idx)
     linkmods, link_finals = [], []
@@ -190,7 +218,7 @@ def generate(cert, name, batch, prefix_batch, selected=None):
             shift = integer(delta_dst-delta_src-d)
             module = f"Link{i:03}"
             linkmods.append(f"{ns}.{module}")
-            write(module, ["Rule110.WindowLinks","Rule110.WindowPrefix","Rule110.Machine"], ds+dt+[
+            write(module, ["Rule110.WindowLinks","Rule110.WindowPrefix","Rule110.Machine"] + (["Rule110.ConePrefix"] if tree else []), ds+dt+[
                 f"theorem link{i}_ok : alignmentCheck state{a}_{n} state{b}_{u} {shift} = true := by decide +kernel"])
             link_finals += [
                 f"theorem seed{a}_nonhalting : Nonhalting seed{a}.tape := by",
@@ -215,37 +243,43 @@ def generate(cert, name, batch, prefix_batch, selected=None):
     print(f"cd lean && lake build {ns}.Verified")
 
 
-def read_table(path):
-    if path.suffix == ".gz":
-        with gzip.open(path, "rt", encoding="utf-8") as file:
-            return json.load(file)
-    return json.loads(path.read_text(encoding="utf-8"))
+def union_size8():
+    """Untrusted proposal: align time phases by overlap, then take the union.
+    Lean independently checks the larger table's closure and every entry.
+    A union of closed tables is not assumed to be closed.
+    """
+    certs = [run_export(i, None) for i in range(3)]
+    p, k = certs[0]["period"], certs[0]["width"]
+    if any((c["period"], c["width"]) != (p,k) for c in certs):
+        raise ValueError("the frontier tables have incompatible widths or periods")
+    sets = [[set(words) for words in cert["table"]] for cert in certs]
+    out = [set() for _ in range(p)]
+    entries = []
+    for cert, rows in zip(certs, sets):
+        shift = max(range(p), key=lambda d: sum(len(s & sets[0][(i+d)%p])
+                                                  for i,s in enumerate(rows)))
+        for i, words in enumerate(rows):
+            out[(i+shift)%p].update(words)
+        entries.extend(dict(e,phase=(e["phase"]+shift)%p) for e in cert["entries"])
+    return dict(width=k,period=p,table=[sorted(t) for t in out],entries=entries)
 
 
 def aggregate(args):
     if args.name or args.entry_index is not None:
-        raise ValueError("aggregate builds do not take --name or --entry-index")
+        raise ValueError("--all-size8 and --all-size9 do not take --name or --entry-index")
     if args.all_size8:
-        names = [f"Size8G{i}" for i in range(3)]
+        names = [f"{'Tree' if args.tree else 'Size'}8G{i}" for i in range(3)]
         for i, name in enumerate(names):
-            generate(run_export(i,None),name,args.bucket_batch,args.prefix_batch)
-        total = "Size8"
-    elif args.all_size10:
-        folder = ROOT / ("research/computational-frontier/rule110-size12-replay/"
-                         "rule110-size11-replay/rule110-size10-replay/size10-probe")
-        names = [f"Size10T{i:02}" for i in range(24)]
-        for i, name in enumerate(names):
-            generate(read_table(folder / f"table-{i:02}.json.gz"),
-                     name, args.bucket_batch, args.prefix_batch)
-        total = "Size10Tables"
+            generate(run_export(i,None),name,args.bucket_batch,args.prefix_batch,tree=args.tree)
+        total = "Tree8" if args.tree else "Size8"
     else:
         roots = json.loads(subprocess.check_output(
             ["node", str(ROOT/"search/verify_bb110_size9.mjs"), "--lean-roots"],
             cwd=ROOT, text=True))
-        names = [f"Size9R{i}" for i in roots]
+        names = [f"{'Tree' if args.tree else 'Size'}9R{i}" for i in roots]
         for i, name in zip(roots,names):
-            generate(run_export(None,i),name,args.bucket_batch,args.prefix_batch)
-        total = "Size9"
+            generate(run_export(None,i),name,args.bucket_batch,args.prefix_batch,tree=args.tree)
+        total = "Tree9" if args.tree else "Size9"
     (GEN/f"{total}.lean").write_text(
         "".join(f"import Rule110.GeneratedWindows.{name}.Verified\n" for name in names),
         encoding="utf-8")
@@ -255,25 +289,32 @@ def aggregate(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--unified-size8", action="store_true", help="emit the whole size-8 frontier with one shared Lean-checked table")
     source.add_argument("--all-size8", action="store_true", help="emit all nine size-8 frontier proofs")
     source.add_argument("--all-size9", action="store_true", help="emit all size-9 components, including their size-8 roots")
-    source.add_argument("--all-size10", action="store_true", help="emit the 24 stored size-10 window-table proofs")
     source.add_argument("--size8-group", type=int, choices=range(3))
     source.add_argument("--size9-root", type=int, help="representative ID from the archived equality forest")
-    source.add_argument("--input", type=Path, help="custom JSON or JSON.gz with width, period, table and entry records")
+    source.add_argument("--input", type=Path, help="custom JSON with width, period, table and entry records")
     parser.add_argument("--name", help="generated module name (required with --input)")
     parser.add_argument("--bucket-batch", type=int, default=16)
     parser.add_argument("--prefix-batch", type=int, default=16)
+    parser.add_argument("--tree",action="store_true",help="use kernel-friendly membership trees and cone prefixes")
     parser.add_argument("--entry-index", type=int, help="emit only this entry proof for a faster checkpoint")
     args = parser.parse_args()
-    if args.all_size8 or args.all_size9 or args.all_size10:
+    if args.unified_size8:
+        if args.entry_index is not None:
+            parser.error("--unified-size8 checks all nine entries")
+        generate(union_size8(), args.name or "Union8", args.bucket_batch, args.prefix_batch,
+                 tree=True)
+        return
+    if args.all_size8 or args.all_size9:
         aggregate(args)
         return
     if args.input and not args.name:
         parser.error("--input requires --name")
-    data = read_table(args.input) if args.input else run_export(args.size8_group,args.size9_root)
+    data = json.loads(args.input.read_text()) if args.input else run_export(args.size8_group,args.size9_root)
     name = args.name or (f"Size8G{args.size8_group}" if args.size8_group is not None else f"Size9R{args.size9_root}")
-    generate(data,name,args.bucket_batch,args.prefix_batch,args.entry_index)
+    generate(data,name,args.bucket_batch,args.prefix_batch,args.entry_index,tree=args.tree)
 
 
 if __name__ == "__main__":

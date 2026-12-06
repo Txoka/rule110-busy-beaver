@@ -176,6 +176,45 @@ def render(data, name, chunk, cone_prefix=False):
     return "\n".join(L)+"\n"
 
 
+def merger_plan(records, depth):
+    """Untrusted discovery; the emitted ConePrefix checks verify each link."""
+    if depth<1:
+        raise ValueError("merge depth must be positive")
+    seen, plan = {}, []
+    for i, record in enumerate(records):
+        s = tuple(record[0])
+        delta = 0
+        pred = None
+        for t in range(depth+1):
+            other = seen.get(s)
+            if other is not None and other[0]!=i:
+                pred = (*other, t, delta, s)
+                break
+            seen[s] = i,t,delta
+            s,d = advance(s)
+            delta += d
+        plan.append(pred)
+    return plan
+
+
+def render_alias(machine, name, target, link):
+    _, u, du, t, dt, shared = link
+    mod = "Rule110.GeneratedGrowing."
+    return "\n".join([
+        "import Rule110.ConePrefix", "import Rule110.WindowLinks", f"import {mod}{target}",
+        f"namespace {mod}{name}",
+        "open Rule110 Rule110.WindowCertificate",
+        "set_option maxHeartbeats 0", "set_option maxRecDepth 1000000",
+        f"def program : Configuration := {lit(machine)}",
+        f"def meeting : Configuration := {lit(shared)}",
+        f"theorem nonhalting : Nonhalting program.tape := by",
+        f"  exact aligned_nonhalting (Rule110.ConePrefix.sound program meeting {t} ({dt} : Int) (by decide +kernel))",
+        f"    (Rule110.ConePrefix.sound {mod}{target}.program meeting {u} ({du} : Int) (by decide +kernel)).2",
+        f"    (ShiftEq.refl _) {mod}{target}.nonhalting",
+        "#print axioms nonhalting", f"end {mod}{name}", "",
+    ])
+
+
 def load_records(size, source):
     if size in (8,9,10):
         archive = source or ROOT / "data" / f"ca_growth_{size}.json"
@@ -198,6 +237,8 @@ def main():
     parser.add_argument("--out",type=Path,default=ROOT/"lean"/"Rule110"/"GeneratedGrowing")
     parser.add_argument("--max-extra",type=int,default=15)
     parser.add_argument("--early",action="store_true",help="look for a shorter earlier checked entry")
+    parser.add_argument("--merge-pack",action="store_true",help="emit linked theorems together in one SizeNLinks module")
+    parser.add_argument("--merge-depth",type=int,help="seek and formally check earlier exact trajectory merges (requires --all)")
     parser.add_argument("--cone-prefix",action="store_true",help="verify the finite prefix in packed causal blocks")
     parser.add_argument("--chunk",type=int,help="prefix chunk size (12 stepwise or 56 for cone mode by default)")
     args=parser.parse_args()
@@ -206,16 +247,47 @@ def main():
     args.out.mkdir(parents=True,exist_ok=True)
     records=load_records(args.size,args.source)
     indices=range(len(records)) if args.all else (args.index,)
+    if args.merge_pack and args.merge_depth is None:
+        parser.error("--merge-pack requires --merge-depth")
+    linked_sources = []
+    if args.merge_depth is not None and not args.all:
+        parser.error("--merge-depth requires --all")
+    plan = merger_plan(records,args.merge_depth) if args.merge_depth is not None else None
+    if plan is not None:
+        deps=[None if link is None else link[0] for link in plan]
+        (args.out/"build-plan.json").write_text(json.dumps({"size":args.size,"dependsOn":deps},indent=2)+"\n")
     if hasattr(sys, "set_int_max_str_digits"):
         sys.set_int_max_str_digits(0)
     for i in indices:
         if not 0<=i<len(records):
             parser.error(f"index must be between 0 and {len(records)-1}")
-        data=choose(*records[i],args.max_extra,args.early)
         name=f"Size{args.size}Case{i:04d}"
+        if plan is not None and plan[i] is not None:
+            link=plan[i]
+            target=f"Size{args.size}Case{link[0]:04d}"
+            alias = render_alias(records[i][0],name,target,link)
+            if args.merge_pack:
+                lines = [line for line in alias.splitlines()
+                         if not line.startswith(("import ","#print axioms"))]
+                linked_sources.append("\n".join(lines))
+            else:
+                (args.out/(name+".lean")).write_text(alias)
+            print(f"Rule110.GeneratedGrowing.{name}: {records[i][0]}, linked to {target}",flush=True)
+            continue
+        data=choose(*records[i],args.max_extra,args.early)
         (args.out/(name+".lean")).write_text(render(data,name,chunk,args.cone_prefix))
         print(f"Rule110.GeneratedGrowing.{name}: {records[i][0]}, entry {len(data[0])-1}, "
               f"period {len(data[3])}, copies added to archive entry {data[-1]}", flush=True)
+
+    if args.merge_pack:
+        root_modules = [
+            f"import Rule110.GeneratedGrowing.Size{args.size}Case{i:04d}"
+            for i, link in enumerate(plan) if link is None
+        ]
+        header = ["import Rule110.ConePrefix", "import Rule110.WindowLinks", *root_modules]
+        path = args.out/f"Size{args.size}Links.lean"
+        path.write_text("\n".join(header)+"\n\n"+"\n\n".join(linked_sources)+"\n")
+        print(f"Rule110.GeneratedGrowing.Size{args.size}Links: {len(linked_sources)} checked alias obligations")
 
 if __name__=="__main__":
     main()

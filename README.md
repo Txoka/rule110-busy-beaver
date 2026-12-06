@@ -50,6 +50,7 @@ The size-10 and size-11 witnesses describe the same infinite tape: the size-11 d
 - A description is `(L, C, R)`: nonempty binary periods `L` and `R`, and a binary middle `C` that may be empty (`ε`). The initial tape is `… L L L C R R R …` and the size is `|L| + |C| + |R|`.
 - All cells update simultaneously. For bits `l, c, r` taken from the left neighbor, current cell and right neighbor, the new bit is `(110 >> (4*l + 2*c + r)) & 1`.
 - A run halts at the **first** generation in which `01101001101000` occurs anywhere on the infinite tape, including generation 0. This is an observation criterion, not a change to the automaton's evolution.
+- The halt marker is the shortest spatial pattern that first appears in the collision producing the F glider in [Cook’s Rule 110 construction (§1)](https://arxiv.org/abs/0906.3248). In that encoding, the marker appears if and only if the simulated Turing machine halts.
 - The value at size `N` is the maximum first-halt time over halting descriptions of **exactly** that size. The census counts raw descriptions, not distinct tapes. At every size `N ≥ 2` it enumerates all `2^N` words and `N(N−1)/2` legal splits. Quotienting is a proof optimization, not a different counting convention.
 
 ## Reproduce the results
@@ -68,7 +69,7 @@ See the [documentation index](docs/README.md) for what each entry point checks. 
 
 - **Lean** checks the formal theorems. **Python** generates proof inputs and runs the build and search tools.
 - **JavaScript (Node.js)** runs the separate computational certificate replay. **Shell** scripts launch that replay.
-- **C** is an optional faster finite simulator. **LaTeX** builds the manuscript. Neither is required to check the Lean proofs.
+- **C** is an optional faster finite simulator. It is not required to check the Lean proofs.
 - The [`k215.tm`](zfc/k215.tm) file is a Turing-machine transition table, not a Tcl program.
 
 ### Computational replay through size 12
@@ -139,19 +140,18 @@ The original small-census graph has 16,873 states and is archived in `data/forma
 | [`research/`](research/README.md) | Computational frontier through size 12 and later proof replays |
 | [`tools/`](tools/README.md) | Shared reproduction command and model-specific proof tools |
 | [`tests/`](tests/README.md) | Computational regression suite |
-| [`manuscript/`](manuscript/main.tex) | Draft paper and references |
 | [`zfc/`](zfc/README.md) | Conditional compilation argument and its verification limits |
 | [`search/`](search) | Rule 110 discovery, independent replayers and native C simulator |
 
 ## Limitations and publication status
 
-- The computational checks are repository replays, not independent external reproduction. This is a private research repository prepared for review, not a public release or a claim of priority. The manuscript is a draft; see the [release checklist](docs/RELEASE_CHECKLIST.md).
+- The computational checks are repository replays, not independent external reproduction. This is a private research repository prepared for review, not a public release or a claim of priority. See the [release checklist](docs/RELEASE_CHECKLIST.md).
 - Sizes 10–12 have checked computational upper bounds and Lean-checked witnesses; they do not have a completed Lean exactness audit. Generated targets and partial checked batches should be cited as such.
 - The separate [ZFC construction](zfc/README.md) gives a **conditional upper size of 261,029,312,438** for a true exact value unprovable in ZFC, assuming consistency of ZFC and the documented source-machine and compiler arguments. It is not the first such size. Lean checks the concrete quotient, preservation of tag execution and halting, unreachable padding, seam arithmetic and summed size. The full Cook compiler and the internal proof-syntax and incompleteness argument remain external. This is not an end-to-end Lean independence theorem.
 - The companion [Cyclic Tag Busy Beaver repository](https://github.com/Txoka/cyclic-tag-busy-beaver) uses a different model and size convention. Its values are not directly comparable.
 
 ## Citation and license
 
-Cite Asier Cabello, *Finite periodic-tail certificates for small Rule 110 Busy Beaver values* (draft, 2026). See [`CITATION.cff`](CITATION.cff), the [manuscript source](manuscript/main.tex), and [related work](docs/RELATED_WORK.md) for attribution and references.
+Cite Asier Cabello, *Finite periodic-tail certificates for small Rule 110 Busy Beaver values* (software and research artifacts, 2026). See [`CITATION.cff`](CITATION.cff) and [related work](docs/RELATED_WORK.md) for attribution and references.
 
 The Lean and Python code specified in [`LICENSE.md`](LICENSE.md) is covered by the [MIT License](LICENSE-CODE.txt). The original manuscript, documentation and certificate/data contributions are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The license notice also describes the scope and treatment of third-party material.

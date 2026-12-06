@@ -5,13 +5,6 @@ runs/
 __pycache__/
 *.pyc
 
-# Manuscript build output
-/manuscript/*.aux
-/manuscript/*.log
-/manuscript/*.out
-/manuscript/*.toc
-/manuscript/*.pdf
-
 # Regenerated candidate proof sources
 /lean/Rule110/GeneratedArchive/
 /lean/Rule110/GeneratedSpatial/

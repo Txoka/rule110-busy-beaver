@@ -4,8 +4,7 @@
 
 - [x] The [README](../README.md) separates exact Lean theorems, whole-census computational certificates, and finite observations or open cases.
 - [ ] Have an independent reviewer replay the numerical results from a clean checkout pinned to the intended release commit. Retain the toolchain version, theorem names, axiom report, and source/hash checks needed to reproduce each claim.
-- [x] Match the manuscript abstract and status table to the README: Lean-exact through size 9, computationally exact at sizes 10–12.
-- [ ] Match the announcement to that status table and audit cited prior work before making a priority claim.
+- [ ] Match the announcement to the README status table and audit cited prior work before making a priority claim.
 - [ ] Do not label sizes 10–12 exact in Lean until each full archive theorem builds and its literal type and axioms are checked. The standalone lower-bound witnesses and nonhalting checks do not imply the exact endpoint.
 - [ ] Keep the ZFC construction conditional unless the entire logical reduction has been verified; a finite compilation or checked quotient does not settle that claim.
 

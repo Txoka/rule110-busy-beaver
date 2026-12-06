@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the manuscript and retain attribution to Cook and the source-machine authors."
+message: "Please cite this repository and retain attribution to Cook and the source-machine authors."
 title: "Finite periodic-tail certificates for small Rule 110 Busy Beaver values"
 type: software
 version: 0.1.0

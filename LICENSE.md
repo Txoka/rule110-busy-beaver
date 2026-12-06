@@ -14,4 +14,4 @@ Attribution: Asier Cabello, *Finite periodic-tail certificates for small Rule 11
 These grants cover this author's contributions. They do not relicense cited
 third-party publications, source repositories, or the Lean toolchain, which
 retain their respective terms. Prior community work is credited in
-RELATED_WORK.md and the manuscript. No third-party toolchain is distributed.
+docs/RELATED_WORK.md. No third-party toolchain is distributed.

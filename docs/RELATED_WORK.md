@@ -8,4 +8,4 @@
 
 The numerical claims in this artifact are scoped to the exact encoding and first-hit convention in the [README](../README.md). These references establish context and attribution. They do not establish priority for this census or imply that the two Busy Beaver variants agree at any given size.
 
-See the [manuscript](../manuscript/main.tex) and [ZFC construction notes](../zfc/README.md) for attribution and limits of the conditional bound.
+See the [ZFC construction notes](../zfc/README.md) for attribution and limits of the conditional bound.

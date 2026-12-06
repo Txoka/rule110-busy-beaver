@@ -14,9 +14,10 @@ We study first occurrence of a designated spatial word in Rule 110, starting
 from two periodic tails and a finite center. A Lean certificate framework
 reduces infinite-tape transition and pattern-avoidance claims to finite
 checks. A finite graph whose edges allow spatial translation supplies
-halting-time and nonhalting proofs. Lean verifies exact values through description size seven. An exhaustive
-computational certificate replay gives exact values at sizes eight through
-twelve, where Lean separately verifies the attaining witnesses. A separate compiler-size argument gives a conditional
+halting-time and nonhalting proofs. Lean verifies exact values through
+description size eight. Exhaustive computational certificate replay gives
+exact values at sizes nine through twelve, where Lean separately verifies
+the attaining witnesses. A separate compiler-size argument gives a conditional
 ZFC-unprovability size bound of \(261{,}029{,}312{,}438\). Its quotient,
 padding, and arithmetic components are formalized; correctness of the
 complete Turing-machine-to-Rule-110 compiler remains an external dependency.
@@ -49,7 +50,7 @@ Size \(N\) & First-hit maximum & Verification \\
 5 & 451 & Lean exact \\
 6 & 453 & Lean exact \\
 7 & 455 & Lean exact \\
-8 & 737 & Computationally exact; Lean witness \\
+8 & 737 & Lean exact \\
 9 & 1,098 & Computationally exact; Lean witness \\
 10 & 1,099 & Computationally exact; Lean witness \\
 11 & 1,099 & Computationally exact; Lean witness \\
@@ -58,7 +59,8 @@ Size \(N\) & First-hit maximum & Verification \\
 \end{tabular}
 \end{center}
 The Lean endpoints \texttt{Rule110.Results.exact\_2} through
-\texttt{exact\_7} include an attaining witness and an exhaustive upper
+\texttt{exact\_7} and the generated archive endpoint
+\texttt{exact\_8} include an attaining witness and an exhaustive upper
 bound. The separate \texttt{Rule110.Results.lower\_8} through
 \texttt{lower\_10} and \texttt{Rule110.ConeWitnesses.lower\_11} and
 \texttt{lower\_12} certify attaining witnesses at the larger sizes. In order,
@@ -76,7 +78,8 @@ At sizes 8--12 the computational replay covers \(7{,}168\), \(18{,}432\),
 checks finite halts and nonhalting certificates, rather than treating a
 simulation cutoff as a classification. The reproduction entry point is
 \path{research/computational-frontier/replay.sh}.
-The corresponding whole-census Lean builds are not complete. Generated
+The size-8 whole-census Lean build and axiom audit passed; the
+corresponding builds for sizes 9--12 are not complete. Generated
 exact-value targets and checked individual certificates are not
 unconditional exact-value Lean theorems. The artifact records these statuses
 separately.

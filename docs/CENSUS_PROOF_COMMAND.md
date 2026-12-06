@@ -16,7 +16,7 @@ instead of an unrestricted Lake build.
 The census soundness proof is independent of size. Sizes 8–12 have
 adapters for the retained computational archives. Sizes 11 and 12 can
 reconstruct their raw quotients. The later sizes also need earlier
-nonhalting proofs, and their full kernel builds are **not verified**.
+nonhalting proofs, and the full exact-value builds for sizes 9–12 are **not verified**. The size-8 exact theorem passed; see the [kernel receipt](../research/lean-size8/README.md).
 See [LATER_CENSUS_LEAVES.md](LATER_CENSUS_LEAVES.md) for what was built.
 
 For a different complete census of the same format, use:

@@ -1,0 +1,36 @@
+{
+  "verified_utc_date": "2026-12-06",
+  "size": 8,
+  "max_first_hit": 737,
+  "module": "Rule110.GeneratedArchive.Size8.Exact",
+  "theorem": "Rule110.GeneratedArchive.Size8.exact_8 : Rule110.ExactValue 8 737",
+  "kernel_checked": true,
+  "full_exact": true,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_version": "4.35.0",
+  "lean_revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+  "build": {
+    "archived_base": "f9e1609c064bf6d29ae78dc320832604fc8a56d1",
+    "sharder_revision": "33da078ecf042558078278251f276dbd559a5355",
+    "graph_nodes": 33124,
+    "raw_descriptions": 7168,
+    "external_nonhalting_proofs": 256,
+    "data_groups": 65,
+    "graph_check_groups": 65,
+    "coverage_splits": 28,
+    "final_pass_modules": 508,
+    "final_pass_transparently_reused": 257,
+    "final_pass_checked": 251
+  },
+  "snapshot_sha256": {
+    "BuildPlan.json": "2931e7b54dd634a836078e8914c04a115625002abe2b5ca35a9ec6e7665f850d",
+    "Exact.lean": "a7b3c806d14474ac6f96d59cfbab6a427622a0633f8bce3df128fb410dd2ad0e",
+    "External.json": "bb7be68a1f9ac7fb4ad21078a559ff1f254bb5f89e39384309a1583bcc300124",
+    "GraphData.lean": "12fee8cf03bc0a1c66f2a9296ec94d399df21dc563ab77367110310fa2c93f0b",
+    "Exact.olean": "30798802fb949ef2afaaaaed48c533f4f8db614f574b8ec54f57702463e03a03"
+  }
+}

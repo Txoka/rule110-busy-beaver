@@ -23,7 +23,7 @@ time zero. The automaton itself continues evolving after this event.
 | 5 | 451 |
 | 6 | 453 |
 | 7 | 455 |
-| 8 | at least 737 |
+| 8 | **737** (computational certificate; not Lean-formalized) |
 | 9 | at least 1098 |
 | 10 | at least 1099 |
 
@@ -33,9 +33,14 @@ status is recorded in REPOSITORY_BUILD_LOG.txt. A generated theorem source
 is not itself a successful build receipt.
 
 The larger witnesses are `(1,empty,0010100)`, `(0,empty,00010111)`, and
-`(01,empty,00000101)`. Sizes 8–10 retain 9, 231, and 1019 unresolved raw
-descriptions respectively. Their retained trajectories were searched to
-53,000 generations. This is a search limit, never an upper bound.
+`(01,empty,00000101)`. The size-8 census contains 6,294 halting descriptions,
+618 cycle certificates, 247 growing-word certificates, and nine descriptions
+closed by the finite-window checker below. Its largest first halting time is
+737. The Lean result at size 8 remains `lower_8`.
+
+Sizes 9 and 10 retain 231 and 1019 unresolved raw descriptions, respectively.
+Their retained trajectories were searched to 53,000 generations. This is a
+search limit, never an upper bound.
 
 ## Build the formal proofs
 
@@ -77,12 +82,13 @@ The generator is outside the trusted proof boundary. No `sorry`, custom
 axioms, or `native_decide` are used. Standard Lean logical axioms are reported
 in the audit log.
 
-## Search and independent Python checks
+## Search and computational checks
 
 ```sh
 python3 search/verify_bb110.py
 python3 search/verify_frontier.py
 python3 search/verify_ca.py
+node search/verify_bb110_size8.js
 ```
 
 These separately implemented checks cover the retained finite cases and
@@ -90,6 +96,14 @@ recurrence/growing-word certificates. They are not independent external
 reproduction. The growing-word census at sizes 8–10 remains Python checked,
 not a Lean endpoint theorem. The deeper 53,000-step searches were not separately
 reproduced by that checker.
+
+The Node checker (no dependencies) matches all nine size-8 cases to the
+retained census. It checks each halt-free prefix and entry into a set of
+allowed 150-bit factors indexed by time modulo 12. It audits closure for
+every 152-bit input with three allowed overlapping factors and checks that
+no allowed factor contains the halt word. Together with the Python census
+checks this gives the computational upper bound at size 8. The retained
+JSON files are unchanged historical inputs.
 
 For a new search (outputs are written under `runs/search/`):
 

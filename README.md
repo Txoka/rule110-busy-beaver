@@ -1,20 +1,20 @@
 # Rule 110 Busy Beaver
 
-Private research repository by Asier Cabello (no affiliation).
+Research project by Asier Cabello. With Rule 110 fixed, how long can a small initial description run before it first produces a designated halt word?
 
-The complete numerical Lean build and axiom audit passed on 26 October 2026.
-Only the standard axioms `propext`, `Classical.choice`, and `Quot.sound` occur.
-Code: MIT. Paper and original data: CC BY 4.0. AI assistance is disclosed in
-the manuscript. No priority claim is made before independent review.
+## Overview
 
-A machine is `(L,C,R)`, with nonempty binary `L,R` and possibly empty `C`.
-The initial tape is `... L L L C R R R ...`, size is the sum of bit lengths,
-and halting is the first occurrence anywhere of `01101001101000`, including
-time zero. The automaton itself continues evolving after this event.
+In an ordinary Busy Beaver problem, the transition table changes from one machine to the next. Here every cell applies the same local update, and only the initial tape changes. Two periodic tails and a finite middle encode an infinite tape in finitely many bits. The census asks how much computation those spatial patterns can sustain before a fixed signal appears.
 
-## Numerical results
+Matthew Cook proved Rule 110 universal in [Universality in Elementary Cellular Automata](https://www.complex-systems.com/abstracts/v15_i01_a01/) (2004). His later [A Concrete View of Rule 110 Computation](https://arxiv.org/abs/0906.3248) (2009) gives an explicit compiler using repeating left and right patterns around a finite middle. Universality explains why this geometry is interesting; it does not establish any of the small exact values below.
 
-| Size | Value | Verification |
+<a name="numerical-results"></a>
+
+## Results and verification status
+
+Verification status as of 6 December 2026.
+
+| Size | Value (generations) | Strongest verification |
 |---:|---:|:---|
 | 0, 1 | 0 | Empty by convention; Lean proves there are no admissible descriptions |
 | 2 | 53 | Lean exact |
@@ -23,158 +23,126 @@ time zero. The automaton itself continues evolving after this event.
 | 5 | 451 | Lean exact |
 | 6 | 453 | Lean exact |
 | 7 | 455 | Lean exact |
-| 8 | **737** | Computationally exact |
-| 9 | **1,098** | Computationally exact |
-| 10 | **1,099** | Computationally exact |
-| 11 | **1,099** | Computationally exact |
-| 12 | **1,694** | Computationally exact |
+| 8 | **737** | Computationally exact; Lean lower bound |
+| 9 | **1,098** | Computationally exact; Lean lower bound |
+| 10 | **1,099** | Computationally exact; Lean lower bound |
+| 11 | **1,099** | Computationally exact; Lean lower bound |
+| 12 | **1,694** | Computationally exact; Lean lower bound |
 
-The Lean endpoint names are `Rule110.Results.exact_2` through `exact_7`.
-Theorems `lower_8` through `lower_10` establish witnesses only. The optional
-Lean module [`Rule110.ConeWitnesses`](lean/Rule110/ConeWitnesses.lean) checks
-witness lower bounds for sizes 11 and 12. The computational upper bounds at
-sizes 8–12 have not been formalized in Lean.
-Sizes 0 and 1 have no admissible description because both tails must be
-nonempty (see [`EmptyCases.lean`](lean/Rule110/EmptyCases.lean)); they have
-no attaining witness. The formal build is recorded in
-[`REPOSITORY_BUILD_LOG.txt`](REPOSITORY_BUILD_LOG.txt).
+**Lean exact** means the kernel checked both an attaining witness and an upper bound covering every admissible description. **Computationally exact** means the retained finite certificates are replayable by the Python and Node.js checkers. A **Lean lower bound** verifies the attaining witness, not the matching upper bound.
 
-| Size | Descriptions | Halt | Never halt | Example maximizing `(L,C,R)` |
+The closed numerical theorems are `Rule110.Results.exact_2` through `Rule110.Results.exact_7`. The checked witness theorems are `Rule110.Results.lower_8` through `lower_10` and [`Rule110.ConeWitnesses.lower_11` and `lower_12`](lean/Rule110/ConeWitnesses.lean). [`EmptyCases.lean`](lean/Rule110/EmptyCases.lean) handles sizes 0 and 1, which have no attaining witness. The small census build and axiom audit are recorded in [`REPOSITORY_BUILD_LOG.txt`](REPOSITORY_BUILD_LOG.txt).
+
+| Size | Descriptions | Halt | Never halt | Example maximizing `(L, C, R)` |
 |---:|---:|---:|---:|:---|
-| 8 | 7,168 | 6,294 | 874 | `(1, empty, 0010100)` |
-| 9 | 18,432 | 15,644 | 2,788 | `(0, empty, 00010111)` |
-| 10 | 46,080 | 37,770 | 8,310 | `(01, empty, 00000101)` |
+| 8 | 7,168 | 6,294 | 874 | `(1, ε, 0010100)` |
+| 9 | 18,432 | 15,644 | 2,788 | `(0, ε, 00010111)` |
+| 10 | 46,080 | 37,770 | 8,310 | `(01, ε, 00000101)` |
 | 11 | 112,640 | 89,583 | 23,057 | `(01, 0, 00001010)` |
-| 12 | 270,336 | 210,581 | 59,755 | `(01100101010, empty, 1)` |
+| 12 | 270,336 | 210,581 | 59,755 | `(01100101010, ε, 1)` |
 
-The size-10 and size-11 witnesses describe the same infinite tape: size
-11 counts one more right-tail bit as part of the center.
+The size-10 and size-11 witnesses describe the same infinite tape: the size-11 description moves one bit from the right tail into the middle and rotates that tail accordingly.
 
-The [computational replay](research/computational-frontier/README.md)
-checks the retained census, the closure of the size-10 frontier, and
-the exhaustive size-11 and size-12 classifications. It uses exact shifted
-equalities, finite-window invariants, and separated-piece recurrences;
-a finite simulation cutoff is never used to prove nonhalting.
+**Formalization in progress:** Archive adapters now emit exact-theorem targets for sizes 8–12. Lean checks the generic census soundness theorems, and individual growing-word, window, shifted-link and separated-piece certificates have kernel-checked examples. The full size-8 build has checked individual batches; the full exact-value targets for sizes 8–12 have not been verified. See [the census command](docs/CENSUS_PROOF_COMMAND.md), [the size-8 leaf catalogue](docs/SIZE8_LEAVES.md), and [the later-size certificate adapters](docs/LATER_CENSUS_LEAVES.md). A generated source file, a passing shard or a theorem conditional on nonhalting leaves is not an unconditional exact-value theorem.
 
-To generate kernel-checkable Lean sources for specific finite-window
-nonhalting certificates, see [WINDOW_PROOFS.md](WINDOW_PROOFS.md).
-An export is not a completed Lean build or an exact-value theorem.
+## Model and size convention
 
-## Build the formal proofs
+- A description is `(L, C, R)`: nonempty binary periods `L` and `R`, and a binary middle `C` that may be empty (`ε`). The initial tape is `… L L L C R R R …` and the size is `|L| + |C| + |R|`.
+- All cells update simultaneously. For bits `l, c, r` taken from the left neighbor, current cell and right neighbor, the new bit is `(110 >> (4*l + 2*c + r)) & 1`.
+- A run halts at the **first** generation in which `01101001101000` occurs anywhere on the infinite tape, including generation 0. This is an observation criterion, not a change to the automaton's evolution.
+- The value at size `N` is the maximum first-halt time over halting descriptions of **exactly** that size. The census counts raw descriptions, not distinct tapes. At every size `N ≥ 2` it enumerates all `2^N` words and `N(N−1)/2` legal splits. Quotienting is a proof optimization, not a different counting convention.
 
-Install the Lean version in `lean/lean-toolchain` (4.35.0). No Mathlib or
-other external Lean package is required. From this repository root:
+## Reproduce the results
+
+The shared interface in both Busy Beaver repositories is:
 
 ```sh
-python3 tools/build_proofs.py --jobs 2
+python3 tools/reproduce.py test
+python3 tools/reproduce.py core
+python3 tools/reproduce.py census --size 8
 ```
 
-The script checks the graph in bounded concurrent batches, then builds
-`Rule110` and `Rule110.Audit`. On a machine with ample CPU and memory, increase
-`--jobs`; the default keeps simultaneous checker processes at two.
-Completed Lean modules are cached, so running the same command resumes.
-`runs/build/` holds detailed logs; REPOSITORY_BUILD_LOG.txt records the run.
-An ordinary `cd lean; lake build` also works but can launch many batch checks
-at once. Long kernel computations are expected; native evaluation is not
-used to replace proof checking. The manual GitHub Actions workflow checks the core by default; its explicit
-`full` option also attempts the large numerical build with one process.
-A hosted runner may have insufficient RAM for the largest batches. The
-complete numerical suite was checked locally, not by a completed remote CI run.
-Lower `--jobs` to one when memory is limited.
+See the [documentation index](docs/README.md) for what each entry point checks. The exact distinction between generated sources, partial checks and audited theorems applies to every command below.
 
-## Proof architecture
+### Computational replay through size 12
 
-- `Semantics.lean`: the local rule, infinite evolution, translation, and first-occurrence halting.
-- `Configuration.lean`: exact periodic-tail representation and proved packed-bit lookup.
-- `Periodic.lean`: finite agreement determines infinite periodic-tail functions.
-- `FiniteCheck.lean`: sound finite transition and halt-word absence checks.
-- `Graph.lean`: finite graph certificates, exact times, nonhalting, and checker soundness.
-- `Machine.lean`: the stated bitstring input model and exhaustive enumeration coverage.
-- [`Archive.lean`](ARCHIVE_CENSUS.md): checked census graphs, exhaustive split lookup, and separate nonhalting-leaf manifests.
-- `Generated/`: untrusted graph data and kernel-checked batch certificates.
-- `Pumping.lean`: general pumping-family and word-commutation lemmas; concrete growing-word certificates are not yet exported to Lean.
-- `ZFCQuotient.lean`, `ZFCBound.lean`: concrete tag quotient, unreachable padding, and conditional bound arithmetic.
-
-The graph contains 16,873 states. `data/formal_graph.json.gz` preserves it;
-`python3 tools/generate_certificates.py` regenerates the Lean literals.
-The generator is outside the trusted proof boundary. No `sorry`, custom
-axioms, or `native_decide` are used. Standard Lean logical axioms are reported
-in the audit log.
-
-## Search and computational checks
-
-For the full computational replay through size 12, use Git, Node.js 24 and Python 3:
+With a complete checkout, Git, Python 3 and Node.js 24, run from the repository root:
 
 ```sh
 sh research/computational-frontier/replay.sh
 ```
 
-The earlier checkers can also be run separately:
+This replays the archived finite halters, recurrences, growing-word certificates, finite-window bounds and separated-piece proofs. It regenerates quotient sweeps and links in temporary directories, rather than rerunning the exploratory searches used to discover them. See the [replay guide](research/computational-frontier/README.md) and [raw census inputs](docs/QUOTIENT_ARCHIVE_INPUTS.md).
+
+### Lean: existing exact theorems and witness checks
+
+Install the version pinned in [`lean/lean-toolchain`](lean/lean-toolchain). No Mathlib is required. From the repository root:
 
 ```sh
-python3 search/verify_bb110.py
-python3 search/verify_frontier.py
-python3 search/verify_ca.py
-node search/verify_bb110_size8.js
-node search/verify_bb110_size9.mjs
+python3 tools/build_proofs.py --jobs 1
+(cd lean && lake build Rule110.ConeWitnesses)
 ```
 
-These separately implemented checks cover the retained finite cases and
-recurrence/growing-word certificates. They are not independent external
-reproduction. The growing-word census at sizes 8–10 remains Python checked,
-not a Lean endpoint theorem. The deeper 53,000-step searches were not separately
-reproduced by that checker.
+The bounded script builds `Rule110` and `Rule110.Audit` and resumes with completed modules. Use one job on a memory-limited machine. A manual GitHub Actions workflow checks the core and can attempt a full numerical build; the recorded successful small-census audit is from a local run.
 
-The standalone size-8 Node checker matches all nine remaining size-8 cases
-to the retained census. The size-9 checker covers those cases plus the 231
-open size-9 cases, verifying 218 shifted configuration equalities from
-[`data/ca_size9_equalities.json`](data/ca_size9_equalities.json) to reduce
-the 240 descriptions to 22 representative trajectories. It verifies
-halt-free prefixes and entry into sets of allowed 150-bit factors indexed
-by time modulo 12. For every 152-bit input with three allowed overlapping
-factors, the update must be allowed at the next phase; no allowed factor
-contains the halt word. Together with the Python census checks, these
-dependency-free Node checks give computational upper bounds at sizes 8
-and 9. The original census JSON files remain unchanged historical inputs.
+### Lean: experimental exact census targets
 
-For a new search (outputs are written under `runs/search/`):
+```sh
+python3 tools/reproduce.py census --size 8
+# Or request generation and a bounded kernel build:
+python3 tools/reproduce.py census --size 8 --build --archive-jobs 1
+# Resume with the generated source and get an explicit receipt:
+(cd lean && python3 ../tools/build_archive_lean.py --root . \
+  --output .lake/build/lib/lean --size 8 --target Exact --jobs 1 \
+  --build-imports --receipt /tmp/rule110-size8-build.json)
+```
+
+Generation supplies candidates; only a successful kernel build and axiom audit of the closed `Exact` target verifies the corresponding value. The driver can plan without building (`--plan-only`) and resume at a named module or shard. For later sizes and custom manifests, see [`CENSUS_PROOF_COMMAND.md`](docs/CENSUS_PROOF_COMMAND.md), [`ARCHIVE_CENSUS.md`](docs/ARCHIVE_CENSUS.md) and [leaf sharding](docs/ARCHIVE_LEAF_SHARDS.md).
+
+### Explore new trajectories
 
 ```sh
 python3 search/search.py --sizes 8 --limit 5000
-```
-
-Use `--out-dir` to choose another destination. The retained certificates
-under `data/` are not overwritten by the default search. The exploratory
-growth/deepening scripts still operate on the retained data and should be
-used in a separate checkout. The CA search has no checkpoint/resume
-interface comparable to the CT finder.
-
-### Native C runner
-
-To replay one trajectory or screen a complete size with a finite cutoff:
-
-```sh
 cc -std=c17 -O3 -Wall -Wextra -Wpedantic search/rule110.c -o rule110
 ./rule110 run 01100101010 '' 1 1694
 ./rule110 census 12 1694
 ```
 
-A `cutoff` is not a nonhalting certificate or an upper bound.
-See [native runner usage and tests](search/RULE110_C.md) for output format,
-coordinate conventions, and verification.
+The Python search writes to `runs/search/` by default; use `--out-dir` to choose another destination. The [native C runner](search/RULE110_C.md) is a finite simulator. A cutoff in either runner is not evidence of nonhalting or an upper bound.
 
-## ZFC bound
+## How the proofs work
 
-The conditional constructed upper size is **261,029,312,438**. It is not the
-exact first unprovable size. `zfc/` contains the pinned K215 source table,
-compiler-size calculation, quotient certificate, seam checks and full
-derivations. See `zfc/README.md` for the precise proof boundary.
+1. **Finite dynamics and exhaustive enumeration.** Lean formalizes the infinite-tape semantics, periodic configurations and their finite checks. The census enumerates every bitstring and legal split. A certificate checks the first occurrence of the halt word or supplies an invariant showing the tape never produces it.
+2. **Exact finite graph labels and shifted recurrence.** A verified graph edge represents one exact update up to translation. A finite halt label decreases by one along a halt-free edge; recurrent components are proved safe at every generation. Separate shifted-equality certificates can transport nonhalting between descriptions, including across sizes.
+3. **Growing words and finite windows.** A growing-word certificate checks that a finite segment can be inserted repeatedly while preserving the update relation and halt-word exclusion. A window certificate checks entry and closure of allowed local factors, indexed by time phase and, for spatial certificates, position. The local rule then preserves the invariant indefinitely.
+4. **Separated pieces.** Additional long-running configurations split into recurring components whose shared periodic overlap keeps the pieces synchronized and rules out a halt word at a seam.
+5. **Archive closure.** The checker verifies the graph, exhaustive split lookups, witness and every nonhalting leaf. A balanced graph lookup and sharded, resumable builds reduce the amount of work per kernel check. The generators propose proof data; they are outside the trusted boundary.
 
-Lean proves the concrete quotient homomorphism and its tag-execution/halting
-preservation, safety of the unreachable padding, seam sum, numerical part
-sizes, and their total. The complete Cook glider compiler and the internal
-ZFC proof-syntax/independence argument remain external dependencies. Do not
-advertise this bound as an end-to-end Lean theorem about ZFC.
+The original small-census graph has 16,873 states and is archived in `data/formal_graph.json.gz`. The numerical audit uses the standard Lean axioms `propext`, `Classical.choice` and `Quot.sound`; native execution is not substituted for kernel proof. See [growing-word proofs](docs/GROWING_WORD_PROOFS.md), [window proofs](docs/WINDOW_PROOFS.md) and [separated-piece proofs](docs/SEPARATED_PROOFS.md).
 
-The separate CT repository is https://github.com/Txoka/cyclic-tag-busy-beaver .
-Its checkpointed finder and instructions are in FINDER.md there.
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| [`lean/`](lean) | Infinite-tape semantics, certificate checkers and Lean theorem endpoints |
+| [`data/`](data/README.md) | Archived descriptions and certificate inputs |
+| [`docs/`](docs/README.md) | Proof guides, attribution and release checklist |
+| [`research/`](research/README.md) | Computational frontier through size 12 and later proof replays |
+| [`tools/`](tools/README.md) | Shared reproduction command and model-specific proof tools |
+| [`tests/`](tests/README.md) | Computational regression suite |
+| [`manuscript/`](manuscript/main.tex) | Draft paper and references |
+| [`zfc/`](zfc/README.md) | Conditional compilation argument and its verification limits |
+| [`search/`](search) | Rule 110 discovery, independent replayers and native C simulator |
+
+## Limitations and publication status
+
+- The computational checks are repository replays, not independent external reproduction. This is a private research repository prepared for review, not a public release or a claim of priority. The manuscript is a draft; see the [release checklist](docs/RELEASE_CHECKLIST.md).
+- Sizes 8–12 have checked computational upper bounds and Lean-checked witnesses; they do not have a completed Lean exactness audit. Generated targets and partial checked batches should be cited as such.
+- The separate [ZFC construction](zfc/README.md) gives a **conditional upper size of 261,029,312,438** for a true exact value unprovable in ZFC, assuming consistency of ZFC and the documented source-machine and compiler arguments. It is not the first such size. Lean checks the concrete quotient, preservation of tag execution and halting, unreachable padding, seam arithmetic and summed size. The full Cook compiler and the internal proof-syntax and incompleteness argument remain external. This is not an end-to-end Lean independence theorem.
+- The companion [Cyclic Tag Busy Beaver repository](https://github.com/Txoka/cyclic-tag-busy-beaver) uses a different model and size convention. Its values are not directly comparable.
+
+## Citation and license
+
+Cite Asier Cabello, *Finite periodic-tail certificates for small Rule 110 Busy Beaver values* (draft, 2026). See [`CITATION.cff`](CITATION.cff), the [manuscript source](manuscript/main.tex), and [related work](docs/RELATED_WORK.md) for attribution and references.
+
+The Lean and Python code specified in [`LICENSE.md`](LICENSE.md) is covered by the [MIT License](LICENSE-CODE.txt). The original manuscript, documentation and certificate/data contributions are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The license notice also describes the scope and treatment of third-party material.

@@ -6,7 +6,7 @@
 \newtheorem{lemma}{Lemma}
 \title{Finite periodic-tail certificates for small Rule 110 Busy Beaver values}
 \author{Asier Cabello}
-\date{26 October 2026\\Draft for independent review}
+\date{6 December 2026\\Draft for independent review}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -14,9 +14,9 @@ We study first occurrence of a designated spatial word in Rule 110, starting
 from two periodic tails and a finite center. A Lean certificate framework
 reduces infinite-tape transition and pattern-avoidance claims to finite
 checks. A finite graph whose edges allow spatial translation supplies
-halting-time and nonhalting proofs. The accompanying artifact gives exact
-values through description size seven and lower bounds at sizes eight
-through ten. A separate compiler-size argument gives a conditional
+halting-time and nonhalting proofs. Lean verifies exact values through description size seven. An exhaustive
+computational certificate replay gives exact values at sizes eight through
+twelve, where Lean separately verifies the attaining witnesses. A separate compiler-size argument gives a conditional
 ZFC-unprovability size bound of \(261{,}029{,}312{,}438\). Its quotient,
 padding, and arithmetic components are formalized; correctness of the
 complete Turing-machine-to-Rule-110 compiler remains an external dependency.
@@ -38,29 +38,48 @@ as the empty-class convention.
 
 \section{Results and status}
 \begin{center}
-\begin{tabular}{r|rrrrrrrrrrr}
+\begin{tabular}{r r l}
 \toprule
-\(N\)&0&1&2&3&4&5&6&7&8&9&10\\
+Size \(N\) & First-hit maximum & Verification \\
 \midrule
-\(B_{110}(N)\)&0&0&53&54&222&451&453&455&\(\ge737\)&\(\ge1098\)&\(\ge1099\)\\
+0, 1 & 0 & Empty by convention; no admissible description \\
+2 & 53 & Lean exact \\
+3 & 54 & Lean exact \\
+4 & 222 & Lean exact \\
+5 & 451 & Lean exact \\
+6 & 453 & Lean exact \\
+7 & 455 & Lean exact \\
+8 & 737 & Computationally exact; Lean witness \\
+9 & 1,098 & Computationally exact; Lean witness \\
+10 & 1,099 & Computationally exact; Lean witness \\
+11 & 1,099 & Computationally exact; Lean witness \\
+12 & 1,694 & Computationally exact; Lean witness \\
 \bottomrule
 \end{tabular}
 \end{center}
-The Lean endpoint specifications are \texttt{Rule110.Results.exact\_2}
-through \texttt{exact\_7}, with witnesses and universal first-halting-time
-upper bounds. The specifications \texttt{lower\_8}, \texttt{lower\_9},
-and \texttt{lower\_10} give witnesses at the three larger sizes.
-Completed compilation and the axiom audit are recorded in the build log;
-the theorem source names alone are not a verification receipt.
+The Lean endpoints \texttt{Rule110.Results.exact\_2} through
+\texttt{exact\_7} include an attaining witness and an exhaustive upper
+bound. The separate \texttt{Rule110.Results.lower\_8} through
+\texttt{lower\_10} and \texttt{Rule110.ConeWitnesses.lower\_11} and
+\texttt{lower\_12} certify attaining witnesses at the larger sizes. In order,
+the witnesses are
+\[
+\begin{gathered}
+(1,\epsilon,0010100),\quad (0,\epsilon,00010111),\quad
+(01,\epsilon,00000101),\\
+(01,0,00001010),\quad (01100101010,\epsilon,1).
+\end{gathered}
+\]
 
-The larger witnesses \((L,C,R)\) are respectively
-\((1,\epsilon,0010100)\), \((0,\epsilon,00010111)\), and
-\((01,\epsilon,00000101)\).
-The searches do not establish exact values at these sizes. Separate
-Python-checked recurrence and growing-word certificates leave respectively
-9, 231, and 1019 unresolved raw descriptions. Their remaining trajectories
-were searched to generation 53,000. This is a search limit, not an upper bound.
-The growing-word certificates and this census are not claimed as Lean theorems.
+At sizes 8--12 the computational replay covers \(7{,}168\), \(18{,}432\),
+\(46{,}080\), \(112{,}640\), and \(270{,}336\) raw descriptions. It
+checks finite halts and nonhalting certificates, rather than treating a
+simulation cutoff as a classification. The reproduction entry point is
+\path{research/computational-frontier/replay.sh}.
+The corresponding whole-census Lean builds are not complete. Generated
+exact-value targets and checked individual certificates are not
+unconditional exact-value Lean theorems. The artifact records these statuses
+separately.
 
 \section{A finite checker for infinite tapes}
 Configurations are finite periodic words on both sides of a finite center.
@@ -152,7 +171,7 @@ claiming priority. Rule 110 universality and Cook's simulation are prior
 work; neither is a new result of this artifact.
 
 AI assistance was used for research, software, proof development, and drafting.
-Code is MIT licensed; the paper and original data are CC BY 4.0.
+See the repository license notice for the MIT and CC BY 4.0 grants and their scope.
 \begin{thebibliography}{9}
 \bibitem{cook} Matthew Cook.
 \emph{A Concrete View of Rule 110 Computation}. 2009.

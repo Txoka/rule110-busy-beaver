@@ -1,11 +1,21 @@
-
+# Local verifier state
 .lake/
 runs/
 *.sqlite*
-**/__pycache__/
+__pycache__/
 *.pyc
 
-zfc/cook2009.pdf
+# Manuscript build output
+/manuscript/*.aux
+/manuscript/*.log
+/manuscript/*.out
+/manuscript/*.toc
+/manuscript/*.pdf
 
-# Regenerated candidate Rule 110 window proofs.
-lean/Rule110/GeneratedWindows/
+# Regenerated candidate proof sources
+/lean/Rule110/GeneratedArchive/
+/lean/Rule110/GeneratedSpatial/
+/lean/Rule110/GeneratedWindows/
+
+# Third-party reference PDF, not part of this artifact
+/zfc/cook2009.pdf

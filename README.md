@@ -148,6 +148,20 @@ growth/deepening scripts still operate on the retained data and should be
 used in a separate checkout. The CA search has no checkpoint/resume
 interface comparable to the CT finder.
 
+### Native C runner
+
+To replay one trajectory or screen a complete size with a finite cutoff:
+
+```sh
+cc -std=c17 -O3 -Wall -Wextra -Wpedantic search/rule110.c -o rule110
+./rule110 run 01100101010 '' 1 1694
+./rule110 census 12 1694
+```
+
+A `cutoff` is not a nonhalting certificate or an upper bound.
+See [native runner usage and tests](search/RULE110_C.md) for output format,
+coordinate conventions, and verification.
+
 ## ZFC bound
 
 The conditional constructed upper size is **261,029,312,438**. It is not the

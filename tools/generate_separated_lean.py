@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate kernel proof obligations from a four-piece Rule 110 entry plan.
+"""Generate kernel proof obligations from a separated-piece Rule 110 entry plan.
 
 The JSON plan format is the size-11 travelingPieces object (or size-12 pieces
 array). Python is an untrusted proposer: Lean independently checks transition,
@@ -10,6 +10,7 @@ import json
 from math import lcm
 from pathlib import Path
 import re
+import sys
 
 TRUTH = "01110110"
 HALT = "01101001101000"
@@ -175,42 +176,41 @@ def emit_pair(root, module, a, b, ma, mb, cut, radius, pa_data, pb_data):
 
 
 def emit_main(root, module, data, modules, pairs, radius, ps):
-    c1,c2,c3 = data["cuts"]
-    p = lcm(len(data["l"]),len(data["r"]),len(data["matches"][0]["m"][0]),
-            len(data["matches"][3]["m"][2]))
+    raw = data["matches"]
+    n = len(raw)
+    p = lcm(len(data["l"]), len(data["r"]), len(raw[0]["m"][0]), len(raw[-1]["m"][2]))
     begin = min(0, ps[0][0][0], *data["cuts"])
     end = max(len(data["w"]), ps[-1][0][0]+len(ps[-1][0][2]), *data["cuts"])
-    a,b,c,d=modules
-    ab,bc,cd=pairs
-    lines = [
-        f"def entry : Configuration := {cfg(data['l'],data['w'],data['r'])}",
-        f"abbrev a := {a}.piece",
-        f"abbrev b := {b}.piece",
-        f"abbrev c := {c}.piece",
-        f"abbrev d := {d}.piece",
-        f"def u (n : Nat) : Tape := splice (a.stream n) (b.stream n) ({ab}.cut n)",
-        f"def v (n : Nat) : Tape := splice (u n) (c.stream n) ({bc}.cut n)",
-        f"def glued (n : Nat) : Tape := splice (v n) (d.stream n) ({cd}.cut n)",
-        "theorem glued_checked : SafeEvolution glued := by",
-        f"  have hu : SafeEvolution u := SafeEvolution.splice {a}.good {b}.good (by decide : (14:Int)≤{radius}) {ab}.movement {ab}.halo",
-        "  have hv : SafeEvolution v := by",
-        f"    apply SafeEvolution.splice hu {c}.good (by decide : (14:Int)≤{radius}) {bc}.movement",
-        "    intro n",
-        f"    exact splice_halo_next _ _ _ _ _ _ (cuts_ordered b _ _ _ n (by decide : (0:Int)≤{radius}) ({ab}.geometry n).2 ({bc}.geometry n).1) ({bc}.halo n)",
-        f"  apply SafeEvolution.splice hv {d}.good (by decide : (14:Int)≤{radius}) {cd}.movement",
-        "  intro n",
-        f"  exact splice_halo_next _ _ _ _ _ _ (cuts_ordered c _ _ _ n (by decide : (0:Int)≤{radius}) ({bc}.geometry n).2 ({cd}.geometry n).1) ({cd}.halo n)",
+    lines = [f"def entry : Configuration := {cfg(data['l'],data['w'],data['r'])}"]
+    for i, piece in enumerate(modules):
+        lines.append(f"abbrev piece{i} := {piece}.piece")
+    for i, pair in enumerate(pairs):
+        previous = "(piece0.stream t)" if i == 0 else f"(joined{i-1} t)"
+        lines.append(f"def joined{i} (t : Nat) : Tape := splice {previous} (piece{i+1}.stream t) ({pair}.cut t)")
+    lines += [f"def glued : Nat → Tape := joined{n-2}", "theorem glued_checked : SafeEvolution glued := by"]
+    for i, pair in enumerate(pairs):
+        following = modules[i+1]
+        previous = modules[0]+".good" if i==0 else f"hj{i-1}"
+        if i==0:
+            lines.append(f"  have hj0 : SafeEvolution joined0 := SafeEvolution.splice {previous} {following}.good (by decide : (14:Int)≤{radius}) {pair}.movement {pair}.halo")
+        else:
+            lines += [
+                f"  have hj{i} : SafeEvolution joined{i} := by",
+                f"    apply SafeEvolution.splice {previous} {following}.good (by decide : (14:Int)≤{radius}) {pair}.movement",
+                "    intro t",
+                f"    exact splice_halo_next _ _ _ _ _ _ (cuts_ordered piece{i} _ _ _ t (by decide : (0:Int)≤{radius}) ({pairs[i-1]}.geometry t).2 ({pair}.geometry t).1) ({pair}.halo t)",
+            ]
+    lines += [
+        f"  exact hj{n-2}",
         "theorem entry_eq : glued 0 = entry.tape := by",
         f"  apply finiteExtPacked (glued 0) entry.tape {p} {sint(begin)} {end} (by decide) (by decide)",
-        "  · unfold glued v u",
-        "    apply splice_left_periodic _ _ _ _ _ (by decide) (by decide)",
-        "    apply splice_left_periodic _ _ _ _ _ (by decide) (by decide)",
-        "    apply splice_left_periodic _ _ _ _ _ (by decide) (by decide)",
-        "    exact left_shrink _ _ _ _ (by decide) (a.left_periodic _ _ (by decide))",
+        "  · unfold glued " + " ".join(f"joined{j}" for j in reversed(range(n-1))),
+        *(["    apply splice_left_periodic _ _ _ _ _ (by decide) (by decide)"]*(n-1)),
+        "    exact left_shrink _ _ _ _ (by decide) (piece0.left_periodic _ _ (by decide))",
         "  · exact left_shrink _ _ _ _ (by decide) (tape_left entry _ (by decide))",
-        "  · unfold glued",
+        f"  · unfold glued joined{n-2}",
         "    apply splice_right_periodic _ _ _ _ _ (by decide) (by decide)",
-        "    exact right_shrink _ _ _ _ (by decide) (d.right_periodic _ _ (by decide))",
+        f"    exact right_shrink _ _ _ _ (by decide) (piece{n-1}.right_periodic _ _ (by decide))",
         "  · exact right_shrink _ _ _ _ (by decide) (tape_right entry _ (by decide))",
         "  · decide +kernel",
         "theorem entry_nonhalting : Nonhalting entry.tape := entry_eq ▸ glued_checked.nonhalting",
@@ -220,16 +220,32 @@ def emit_main(root, module, data, modules, pairs, radius, ps):
 
 
 def build(root, module, data):
-    if len(data["matches"])!=4 or len(data["cuts"])!=3:
-        raise ValueError("This emitter expects four components; the core splice theorem is general")
-    ms=[module+f".Piece{i}" for i in range(4)]
     raw=data["matches"]
+    n=len(raw)
+    if n<2 or len(data["cuts"])!=n-1:
+        raise ValueError("A separated plan needs n>=2 pieces and exactly n-1 cuts")
+    ms=[module+f".Piece{i}" for i in range(n)]
     radius=max(14,1+max(abs(x["d"]) for x in raw[:-1]))
     ps=[emit_piece(root, name, info) for name, info in zip(ms,raw)]
-    pair=[module+f".Seam{i}" for i in range(3)]
+    pair=[module+f".Seam{i}" for i in range(n-1)]
     for i,name in enumerate(pair):
         emit_pair(root,name,raw[i],raw[i+1],ms[i],ms[i+1],data["cuts"][i],radius,ps[i],ps[i+1])
     emit_main(root,module,data,ms,pair,radius,ps)
+
+
+def emit_complete(root, module, data, machine, entry_time):
+    from export_cone_prefix_lean import render
+    prefix = module + ".Prefix"
+    complete = module + ".Complete"
+    p = root.joinpath(*prefix.split(".")).with_suffix(".lean")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    expected = (data["l"], data["w"], data["r"])
+    p.write_text(render(tuple(machine), entry_time, prefix, 56, expected))
+    write(root, complete, [module, prefix], [
+        f"theorem nonhalting : Nonhalting {prefix}.machine.tape :=",
+        f"  {prefix}.fromEntry {module}.entry_nonhalting",
+        "#print axioms nonhalting",
+    ])
 
 
 def main():
@@ -237,15 +253,36 @@ def main():
     parser.add_argument("plan", type=Path)
     parser.add_argument("--root", type=Path, default=Path("lean"))
     parser.add_argument("--module", default="Rule110.GeneratedSeparated.Size11")
-    parser.add_argument("--index", type=int, default=0)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--index", type=int, default=0)
+    mode.add_argument("--all", action="store_true")
+    parser.add_argument("--complete", action="store_true", help="also emit the original-machine prefix and theorem")
+    parser.add_argument("--machine", nargs=3, metavar=("LEFT", "CENTER", "RIGHT"))
+    parser.add_argument("--entry-time", type=int)
     args = parser.parse_args()
+    if hasattr(sys, "set_int_max_str_digits"):
+        sys.set_int_max_str_digits(0)
+    if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*",args.module) is None:
+        parser.error("invalid Lean module name")
     raw=args.plan.read_text()
     if args.plan.suffix==".mjs":
         raw=re.search(r"const travelingPieces = (\{.*?\n\});",raw,re.S)[1]
     d=json.loads(raw)
-    if isinstance(d,list):
-        d=d[args.index]
-    build(args.root,args.module,d)
+    records = d if isinstance(d,list) else [d]
+    if not args.all and not 0 <= args.index < len(records):
+        parser.error("plan index out of bounds")
+    if args.all and (args.machine is not None or args.entry_time is not None):
+        parser.error("--all uses each plan's own entry metadata, not manual overrides")
+    selected = list(enumerate(records)) if args.all else [(args.index,records[args.index])]
+    for i, record in selected:
+        module = f"{args.module}.Case{i:04d}" if args.all else args.module
+        build(args.root,module,record)
+        if args.complete:
+            machine = args.machine or record.get("machine")
+            time = args.entry_time if args.entry_time is not None else record.get("entry")
+            if machine is None or time is None:
+                parser.error("--complete needs the machine and entry time, in plan or command line")
+            emit_complete(args.root, module, record, machine, time)
 
 
 if __name__=="__main__":

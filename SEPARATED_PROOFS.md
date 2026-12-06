@@ -31,11 +31,11 @@ python3 tools/generate_separated_lean.py \
 (cd lean && lake build Rule110.GeneratedSeparated.Complete11)
 ```
 
-The generator also accepts a JSON plan or a JSON array with `--index`
-(currently four-component plans). It checks an entry decomposition, not
-an arbitrary earlier prefix; connect each prefix separately. It may
-refuse plans where its symmetric halo cannot be established. A
-successful Lean build, not generation, verifies an exported certificate.
+The generator accepts a JSON plan or array and composes any number of
+pieces (at least two). Use `--complete` to also generate the halt-free
+prefix and original-machine nonhalting theorem. A successful Lean build,
+not generation, verifies an exported certificate. In particular, a plan
+may fail Lean's checks if its proposed halos are too narrow.
 
 ## Size-12 example
 
@@ -51,4 +51,26 @@ The entry modules can be regenerated with:
 python3 tools/generate_separated_lean.py \
   research/computational-frontier/rule110-size12-replay/pieces.json \
   --index 0 --module Rule110.GeneratedSeparated.Test12case0
+```
+
+## Generate all archived size-12 certificates
+
+```sh
+python3 tools/generate_separated_lean.py \
+  research/computational-frontier/rule110-size12-replay/pieces.json \
+  --module Rule110.GeneratedSeparated.Auto12 --all --complete
+(cd lean && lake build Rule110.GeneratedSeparated.Auto12.Case0003.Complete)
+```
+
+This produces full source for all 16 cases, including both five-piece
+plans. It does not claim that all 16 exports were kernel-built. Omit
+`--all` and use `--index` to generate one case instead. For a plan
+without prefix metadata, supply `--machine LEFT CENTER RIGHT` and
+`--entry-time N` along with `--complete`.
+
+Both five-piece plans also have checked original-machine theorems, for
+archive indices 3 and 5:
+
+```sh
+(cd lean && lake build Rule110.GeneratedSeparated.Five12Full3 Rule110.GeneratedSeparated.Five12Full5)
 ```
